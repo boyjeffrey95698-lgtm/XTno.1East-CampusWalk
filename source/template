@@ -1,0 +1,184 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><title>新泰一中 · 东校区漫游 V20</title>
+<style>
+:root{--ink:#112544;--mint:#ffe09e;--glass:#10213bd9;--line:#ffffff3b;--gap:clamp(12px,2.2vmin,26px);--vw:100vw;--vh:100dvh}
+*{box-sizing:border-box;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+html,body{margin:0;overflow:hidden;overscroll-behavior:none;background:#10213b}
+body{width:var(--vw);height:var(--vh);color:white;font:14px/1.45 system-ui,"Microsoft YaHei",sans-serif}
+body.rotated{position:fixed;top:0;left:0;transform-origin:0 0;transform:translateX(var(--vh)) rotate(90deg)}
+button{border:0;background:none;color:inherit;appearance:none;font:inherit;display:flex;align-items:center;justify-content:center;gap:6px;padding:0;min-height:38px;cursor:pointer;border-radius:10px;transition:background .14s,transform .15s}
+button:active{transform:scale(.96)}
+button:focus-visible{outline:2px solid var(--mint);outline-offset:2px}
+@media(hover:hover){button:hover{background:#ffffff21}}
+svg{width:20px;height:20px;stroke:currentColor;stroke-width:1.7;fill:none;stroke-linecap:round;stroke-linejoin:round;flex:none;pointer-events:none}
+#screen,#shade{position:fixed;inset:0;width:100%;height:100%;outline:0}
+#screen,header,footer{touch-action:none;-webkit-touch-callout:none}
+#screen{cursor:crosshair}
+#shade{pointer-events:none;background:linear-gradient(#09224438,transparent 18%,transparent 74%,#05182860)}
+.hud,#stick,#top button,#act button,#nav{border:1px solid var(--line);border-radius:16px;background:var(--glass);box-shadow:0 4px 14px #07192b26;backdrop-filter:blur(12px)}
+header,footer{position:fixed;inset:0;pointer-events:none}
+header>*,footer>*{pointer-events:auto}
+header,footer{left:max(var(--gap),env(safe-area-inset-left));right:max(var(--gap),env(safe-area-inset-right));top:max(var(--gap),env(safe-area-inset-top));bottom:max(var(--gap),env(safe-area-inset-bottom))}
+.rotated header,.rotated footer{left:max(var(--gap),env(safe-area-inset-top));right:max(var(--gap),env(safe-area-inset-bottom));top:var(--gap);bottom:var(--gap)}
+#home{width:clamp(120px,15vmin,162px);aspect-ratio:1;border-radius:50%;overflow:hidden;position:absolute;top:0;left:0;border:3px solid #fffffff2;box-shadow:0 0 0 3px #182f51a8,0 5px 20px #081e4559}
+#mini,#campus{display:block;width:100%;height:100%;touch-action:none}
+.north{position:absolute;top:0;left:50%;transform:translateX(-50%);color:white;pointer-events:none;font:800 11px/19px system-ui;background:#152844db;border-radius:0 0 10px 10px;width:21px;text-align:center}
+.expand{position:absolute;left:50%;transform:translateX(-50%);bottom:2px;background:#132844d9;display:grid;place-items:center;width:22px;height:22px;border-radius:50%;font-size:16px}
+#identity{position:absolute;top:7px;left:calc(clamp(120px,15vmin,162px) + 20px);text-shadow:0 1px 4px #0c203f,0 2px 13px #001530;pointer-events:none}
+#identity small{letter-spacing:2px;font-size:11px;font-weight:600}
+#location{display:block;font-size:22px;font-weight:650;letter-spacing:1px}
+#top,#weather,#tools,#act,#controls,#bearingBox{display:flex;align-items:center}
+#top{position:absolute;right:0;top:0;gap:7px}
+#weather{gap:2px;padding:3px;border-radius:28px}
+#top button{height:44px;width:44px;border-radius:50%}
+#weather button{height:36px;width:39px;min-height:36px;border:none;box-shadow:none;backdrop-filter:none;background:none;border-radius:24px}
+#top .active,#act .active,#sound.active{color:var(--ink);background:var(--mint);border-color:var(--mint)}
+#bearingBox{position:absolute;top:0;left:50%;transform:translateX(-50%);border-radius:24px;padding:8px 14px;gap:7px;font:600 12px system-ui;pointer-events:none;font-variant-numeric:tabular-nums}
+#bearing{white-space:pre;min-width:54px;text-align:center}
+#pace{color:var(--mint);padding-left:10px;border-left:1px solid var(--line)}
+#needle{width:16px;height:18px}
+#controls{position:absolute;right:0;bottom:0;gap:11px}
+#act{gap:7px}
+#act button,#nav{gap:7px;min-height:44px;border-radius:13px;font-size:13px;padding:0 14px;font-weight:550}
+#nav{color:#102544;background:var(--mint);border-color:#ffebca;font-weight:700}
+#nav svg{width:19px}
+kbd{font:600 11px system-ui;padding:2px 5px;border:1px solid #ffffff52;border-radius:4px;margin-right:4px}
+#nav kbd{background:#10254416;margin:0;border-color:#26384929}
+#hint{position:absolute;bottom:0;left:0;padding:11px 14px;background:#0c1d35ad;border-radius:11px;font-size:12px;pointer-events:none;animation:quiet 1s 8s forwards}
+@keyframes quiet{to{opacity:0}}
+#stick{display:none}
+#msg{position:fixed;left:50%;bottom:19%;transform:translateX(-50%);opacity:0;transition:opacity .2s;padding:9px 16px;pointer-events:none;font-size:13px;white-space:nowrap}
+#scope{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);width:5px;height:5px;pointer-events:none;border-radius:50%;background:white;box-shadow:0 0 4px #102339}
+.playing footer,.playing #top,body:has(#panel:not([hidden])) footer{display:none}
+.playing #screen{cursor:none}.playing header *{pointer-events:none}
+#tools{position:absolute;top:15px;right:48px}
+#tools button{width:38px}
+#panel{position:fixed;left:var(--gap);top:var(--gap);width:min(420px,var(--vw) - 2 * var(--gap));max-height:calc(var(--vh) - 2 * var(--gap));overflow:auto;overscroll-behavior:contain;touch-action:pan-y;padding:0 20px 21px;background:#101e32f7;scrollbar-width:thin;scrollbar-color:#73958c transparent;border-radius:21px}
+#panelHead{position:sticky;top:0;z-index:3;background:#101e32;padding:20px 0 14px}
+h2{margin:0 0 17px;font-size:20px;letter-spacing:1px}
+#close{position:absolute;top:15px;right:0;width:38px;background:#ffffff10}
+#tabs{display:flex;gap:4px;border-radius:12px;background:#081423;padding:4px}
+#tabs button{flex:1;color:#bcd4d0;font-size:13px}
+#tabs [aria-pressed=true]{background:var(--mint);color:var(--ink);font-weight:650}
+#spots,#photos{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+#spots button,#photos button{justify-content:flex-start;gap:10px;height:43px;padding:0 10px;border:1px solid var(--line);font-size:14px}
+#panel small{color:var(--mint);font:600 12px system-ui;background:#b4ffdb12;padding:4px;border-radius:5px;min-width:25px;text-align:center}
+#guide p{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:9px 0;margin:0;border-bottom:1px solid var(--line);font-size:13px}
+#guide p b{color:var(--mint);font-weight:500}
+#guide aside{font-size:13px;color:#c5d8d9;line-height:1.9;margin-top:14px}
+#wait{position:fixed;inset:0;background:#102d36;display:grid;place-content:center;text-align:center;letter-spacing:4px;line-height:2}
+#wait b{font-size:26px}#info{color:var(--mint);letter-spacing:1px;margin-top:8px}
+#atlas{position:fixed;inset:0;z-index:5;display:grid;place-items:center;background:#071e2999;backdrop-filter:blur(9px);padding:var(--gap);color:#16324c}
+#atlas article{display:flex;flex-direction:column;background:#f3f6f9;width:min(1120px,100%);height:min(832px,100%);min-height:0;max-height:calc(var(--vh) - 2 * var(--gap));padding:0 19px;border-radius:24px;box-shadow:0 24px 80px #041e2999;overflow:hidden}
+.atlasTitle,.atlasFoot{display:flex;align-items:center;gap:14px;min-height:64px;justify-content:space-between}
+.atlasTitle h2{margin:0;font-size:19px}
+.atlasTitle span{color:#65817b;margin-right:auto;font-size:12px}
+#exitMap{width:36px;min-height:36px;background:#e3e9e2;border-radius:50%;font-size:23px}
+.atlasBody{display:grid;grid-template-columns:minmax(0,1fr) 265px;gap:17px;flex:1;min-height:0;grid-template-rows:minmax(0,1fr)}
+#paper{position:relative;overflow:hidden;border-radius:15px;min-height:0;min-width:0}
+#campus{position:absolute;inset:0;cursor:crosshair}
+#campus:active{cursor:grabbing}
+#paper .north{right:14px;top:13px}
+.mapTools{position:absolute;display:flex;gap:4px;bottom:9px;right:9px}
+.mapTools button{min-width:34px;min-height:34px;font-weight:600;background:#fffef6ec;padding:0 8px;box-shadow:0 3px 10px #14383022;font-size:18px}
+#whole{font-size:12px}
+#directory{display:flex;flex-direction:column;min-height:0;gap:10px}
+#find{display:block;background:#fff;border-radius:11px;border:1px solid #15383320;padding:10px 13px;font:14px system-ui;user-select:text;min-width:0;width:100%;outline-color:#277464;color:#1d3533}
+#filters{display:flex;gap:4px}
+#filters button{min-height:30px;border-radius:19px;font-size:12px;flex:1;background:#e7ece4}
+#filters [aria-pressed=true],#go{color:white;background:#235384}
+#points{overflow:auto;overscroll-behavior:contain;touch-action:pan-y;scrollbar-width:thin;scrollbar-color:#b5c6bc transparent;flex:1}
+#points button{width:100%;justify-content:space-between;min-height:41px;padding:0 10px;border-bottom:1px solid #16473d12;border-radius:6px}
+#points button:after{content:'›';color:#879e95;font-size:18px}
+#points button:hover,#points button.picked,.mapTools button:hover{background:#d8e8f8}
+#go{border-radius:22px;min-height:40px;min-width:128px;font-weight:600}
+#go:disabled{background:#e0e5de;color:#84968d;cursor:default}
+#go:enabled:hover{background:#0a4239}
+#pinTitle{font-size:14px}
+
+#paper .north{left:auto;transform:none;border-radius:9px}
+#find{-webkit-user-select:text}
+#panel{z-index:4;left:auto;right:var(--gap)}
+#panelHead{padding-top:18px}
+#guide aside{color:#e5edf6}
+#spots button,#photos button{font-size:13px;letter-spacing:0}
+#wait{inset:0;background:radial-gradient(ellipse at 50% 75%,#244569,#0c182b);z-index:10}
+#wait b{font-size:32px;letter-spacing:6px}#info{font-size:12px}
+@media(max-width:1050px){#hint,#bearingBox{display:none}}
+@media(max-width:720px){#identity{display:none}#nav kbd,#act button span{display:none}}
+@media(pointer:coarse){
+ #home{width:clamp(72px,23vmin,120px);border-width:2px;box-shadow:0 0 0 2px #1224449c,0 2px 9px #03172744}
+ #identity{display:block;left:0;top:calc(clamp(72px,23vmin,120px) + 6px);width:clamp(72px,23vmin,120px);text-align:center}
+ #identity small,#hint,#nav kbd,#act button span,#nav span{display:none}
+ #location{font-size:13px;letter-spacing:.3px;white-space:nowrap}
+ #bearingBox{display:flex;gap:4px;background:#0e21378f;padding:6px 10px;font-size:11px}
+ #top{gap:5px}
+ #top button{height:40px;width:40px}#weather button{min-height:32px;height:32px;width:36px}
+ #top svg{width:18px;height:18px}
+ #controls{right:1.5%;bottom:3%;gap:10px}
+ #act{display:flex;gap:2px;padding:4px;background:var(--glass);border:1px solid var(--line);border-radius:40px}
+ #act button,#nav{width:clamp(44px,13vmin,66px);height:clamp(44px,13vmin,66px);min-height:0;padding:0;border-radius:50%}
+ #act button{background:transparent;border:none;box-shadow:none;backdrop-filter:none}
+ #act svg,#nav svg{width:23px;height:23px}
+ #nav{background:var(--mint);color:var(--ink)}
+ #stick{--size:clamp(96px,30vmin,165px);display:block;position:absolute;left:14%;top:68%;width:var(--size);height:var(--size);border-radius:50%;transform:translate(-50%,-50%);background:radial-gradient(circle,#0c1d3536 48%,#0c1d356e 49%);border:1.5px solid #ffffffa6;box-shadow:0 0 0 5px #12234030,inset 0 0 24px #07193035;backdrop-filter:none;touch-action:none}
+ #stick i{position:absolute;left:29%;top:29%;width:42%;height:42%;border-radius:50%;background:radial-gradient(circle at 43% 30%,#fff,#ddeaf6eb);box-shadow:0 2px 9px #02193661;pointer-events:none}
+ #stick:before,#stick:after{content:"";position:absolute;top:6%;width:9%;height:9%;left:45%;transform:rotate(45deg);border:solid white;border-width:2px 0 0 2px;pointer-events:none}
+ #stick:after{top:auto;bottom:6%;transform:rotate(225deg);opacity:.6}
+ #msg{bottom:27%;font-size:12px}
+ #find{font-size:16px}
+}
+@media(max-aspect-ratio:5/3) and (orientation:landscape) and (pointer:coarse),(orientation:portrait) and (pointer:coarse) and (min-aspect-ratio:3/5){#bearingBox{display:none}#stick{left:17%}}
+@media(max-height:510px),(max-width:510px){
+ #atlas article{padding:0 10px;border-radius:17px}
+ .atlasTitle,.atlasFoot{min-height:44px;gap:7px}
+ .atlasBody{gap:9px;grid-template-columns:minmax(0,1fr) 201px}
+ .atlasTitle h2{font-size:16px}
+ #pinTitle{font-size:12px}
+ #go{min-width:102px;min-height:35px;font-size:13px}
+ #directory{gap:5px}#find{padding:6px 10px}
+}
+@media(max-height:352px),(max-width:352px){#bearingBox{display:none}#stick{top:70%}}
+@media(pointer:fine) and (max-width:580px){.atlasBody{grid-template-columns:100%;grid-template-rows:1fr 1fr}#nav span{display:none}#controls{gap:3px}#act button{padding:0 8px}}
+</style></head><body>
+<canvas id="screen" tabindex="0" aria-label="校园三维漫游"></canvas><div id="shade"></div><div id="scope" hidden></div>
+<header>
+<button class="hud" id="home" title="打开校园地图 · M" aria-label="校园地图">
+<canvas id="mini" aria-hidden="true"></canvas><span class="north">N</span><span class="expand">⤢</span></button>
+<div id="identity"><small>新泰一中　/　东校区</small><strong id="location">校门内路</strong></div>
+<div id="bearingBox" class="hud"><svg id="needle" viewBox="0 0 24 24"><path fill="#ffe09e" stroke="none" d="M12 1 6 12h12z"/><path fill="#ffffff80" stroke="none" d="M6 13h12l-6 10z"/></svg><span id="bearing">北  000°</span><span id="pace">步行</span></div>
+<div id="top"><button id="audioToggle" data-i="mute" aria-pressed="false" title="开启声音 · U"></button><button class="hud" id="night" data-i="moon" aria-pressed="false" title="切换至黑夜 · N"></button><div class="hud" id="weather"><button class="active" data-i="sun" title="晴天 · 1"></button><button data-i="rain" title="雨天 · 2"></button><button data-i="snow" title="雪天 · 3"></button></div></div></header>
+<footer><div id="stick"><i></i></div>
+<div id="hint"><b><kbd>WASD</kbd> 移动　<kbd>M</kbd> 地图　<kbd>V</kbd> 视角　单击转头</b></div>
+<div id="controls"><div id="act"><button id="jump" data-i="jump" title="跳跃 / 上升"><span>跳跃</span></button><button id="run" data-i="run" title="持续加速 · C" aria-pressed="false"><span>加速</span></button><button id="view" data-i="eye" title="切换人称 · V"><span>第三人称</span></button><button id="air" data-i="air" title="航拍 / 落地 · F"><span>航拍</span></button></div>
+<button id="nav" data-i="map" title="校园导航" class="hud"><span>更多</span><kbd>Tab</kbd></button></div></footer>
+<div id="msg" class="hud" role="status"></div>
+<section id="panel" class="hud" hidden>
+<div id="panelHead"><h2>校园导航</h2><div class="hud" id="tools"><button id="sound" data-i="mute" aria-pressed="false" title="开启声音 · U"></button><button id="full" data-i="full" title="全屏"></button></div><button id="close" title="关闭导航"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M6 18 18 6"/></svg></button>
+<div id="tabs"><button data-tab="spots" aria-pressed="true">地点</button><button data-tab="photos" aria-pressed="false">取景</button><button data-tab="guide" aria-pressed="false">操作</button></div></div>
+<div id="spots"></div><div id="photos" hidden>
+<button id="frontAir"><small>G</small>南门上空</button>
+<button id="gardenAir"><small>H</small>楼间花园</button>
+<button id="ringAir"><small>J</small>环园全景</button>
+<button id="standAir"><small>K</small>看台正面</button>
+<button id="dormAir"><small>L</small>公寓对照</button>
+</div>
+<div id="guide" hidden><p><b>单击画面 / Esc</b>自由转头 / 释放鼠标</p><p><b>W A S D / 方向键</b>移动 / 转向</p><p><b>Shift / C</b>临时 / 持续加速</p><p><b>空格 / V</b>跳跃 / 切换人称</p><p><b>F / Q E / 滚轮</b>原地航拍 / 升降</p><p><b>U</b>声音开关</p><p><b>N</b>白天 / 黑夜</p><p><b>1 / 2 / 3</b>晴天 / 雨天 / 雪天</p><p><b>Tab</b>地点、取景与设置</p><p><b>M / R</b>地图 / 回到校门内路</p><p><b>4 至 9、0、G H J K L、T B P</b>切换取景机位</p><aside>左手拖动左侧偏下的摇杆，右手滑动画面转头。右下方一排按钮可跳跃、加速、切换人称、航拍和打开导航。浏览器限制锁定鼠标时，贴近窗口边缘可持续转向。</aside></div>
+</section>
+<section id="atlas" hidden role="dialog" aria-modal="true" aria-label="校园地图">
+ <article>
+ <div class="atlasTitle"><h2>校园地图</h2><span>新泰一中 · 东校区</span><button id="exitMap" aria-label="关闭地图">×</button></div>
+ <div class="atlasBody">
+ <div id="paper"><canvas id="campus" aria-label="北向校园地图，点击选择传送位置"></canvas>
+ <span class="north">N</span>
+ <div class="mapTools"><button id="locate" aria-label="我的位置">◎</button><button id="minus" aria-label="缩小">−</button><button id="whole">全图</button><button id="plus" aria-label="放大">＋</button></div>
+ </div>
+ <div id="directory"><input id="find" placeholder="搜索楼名、花园或球场" type="search" aria-label="搜索地点" autocomplete="off"><div id="filters"></div><div id="points"></div></div>
+ </div>
+ <div class="atlasFoot"><span id="pinTitle" role="status">点击地图选点，或选择地点</span><button id="go" disabled>传送到这里</button></div>
+ </article>
+</section>
+<div id="wait"><b>新泰一中</b><div>东校区漫游</div><small id="info">正在载入校园…</small></div>
+<script>/*LICENSE*/
+JS_CODE
+</script></body></html>

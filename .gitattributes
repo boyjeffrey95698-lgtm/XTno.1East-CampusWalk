@@ -1,0 +1,8 @@
+* text=auto eol=lf
+*.bin binary
+*.glb binary
+*.blend binary
+*.webp binary
+*.jpg binary
+*.png binary
+Xintai_Walk.html -text -diff

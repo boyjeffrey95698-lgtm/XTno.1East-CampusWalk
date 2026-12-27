@@ -1,0 +1,13 @@
+{
+  "name": "xintai-campus-walk",
+  "version": "20.0.0",
+  "private": true,
+  "description": "新泰一中东校区三维漫游",
+  "scripts": {
+    "test": "node source/check_routes.cjs && node source/check_flight.mjs && node source/check_flag.mjs",
+    "bake": "node source/bake.mjs",
+    "build": "python source/pack.py"
+  },
+  "dependencies": {"three": "0.174.0"},
+  "devDependencies": {"esbuild": "0.25.5"}
+}

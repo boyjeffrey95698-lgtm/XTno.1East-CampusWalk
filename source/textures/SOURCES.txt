@@ -1,0 +1,10 @@
+Photographic PBR materials from Poly Haven (CC0).
+https://polyhaven.com/license
+
+road   https://polyhaven.com/a/asphalt_02
+grass  https://polyhaven.com/a/sparse_grass
+wall   https://polyhaven.com/a/concrete_wall_004
+
+WebP derivatives in this directory are embedded in Xintai_Walk.html.
+diff: 4096 / lite 1024. nor_gl: 2048 / lite 512. arm: 1024 / lite 512.
+terrain.bin is generated locally from the campus GLB by bake.mjs.

@@ -1,0 +1,96 @@
+"""Garden east of the T junction. No driving surface or centreline under the path."""
+def east_court():
+ o=Model('G04 楼间小花园与办公楼前庭',green)
+ B=o.box
+ # Level at the head of both sets of office steps. The street stays low.
+ B(118.65,52.15,.025,69.3,32.7,.761,'park')
+ B(154.9,44.545,.025,3.2,17.49,.761,'park')
+ B(154.9,62.66,.025,3.2,11.68,.761,'park')
+ B(118.5,53.65,.786,63,28,.024,'lawn')
+ B(128,32.64,.018,56,6.54,.767,'park')
+ B(121,67.14,.786,57,2.81,.19,'hedge')
+ B(85.47,29.28,.02,2.94,12.99,.76,'grey')
+ B(89.28,72.32,.02,10.56,7.7,.76,'grey')
+ # Eastern footpath returns to the east drive over five shallow treads.
+ for j in range(5):
+  B(153.62+.64*j,55.055,.02,.64,3.53,.68-.15*j,'pave')
+  B(153.905+.64*j,55.055,.7-.15*j,.056,3.53,.009,'sill')
+ # Turf bank and low retaining walls, closed all along the west side.
+ B(80.086,49.485,.053,.172,53.33,.166,'grey')
+ B(83.961,49.485,.04,.142,53.33,.989,'sill')
+ def turf(u):return .228+.797*u+.078*sin(u*pi)
+ for a,b_,m in [(22.82,36.94,'carpet'),(36.94,42.21,'wine'),(42.21,76.15,'carpet')]:
+  skin(o,lambda u,v:(80.16+3.74*u,a+(b_-a)*v,turf(u)),12,1,m)
+ for y in (22.82,76.15):
+  skin(o,lambda u,v:(80.16+3.74*u,y,.071+(turf(u)-.071)*(v if y<30 else 1-v)),12,1,'grey')
+ for i in range(8):
+  for j in range(11):
+   u=(i+.54+.136*cos(5*i+j*13))/8
+   bush(o,80.16+3.74*u,37.18+.474*j+.067*sin(4*j+i),turf(u)-.089,.31+.035*sin(i*8+j),.234+.082*cos(i*j+3*i),'wine' if j<6+.85*cos(i) else 'grain')
+ B(82.02,98.91,.02,4,14.39,.191,'edge')
+
+ B(82,97.86,.18,3.83,11.28,.39,'hedge')
+
+ # Forecourt, paving joints and steps
+ B(99.59,13.75,.018,39.14,8.42,.12,'plaza')
+ B(96.42,20.34,.019,32.72,5.02,.119,'plaza')
+ for i in range(11):
+  x=80+3.89*i;d=13.16 if x<111 else 8.34
+  B(x,9.59+d/2,.138,.14,d,.012,'joint')
+ for i in range(4):
+  y=9.62+3.83*i;w=39.16 if i<=2 else 26.05
+  B(80+w/2,y,.14,w,.14,.017,'joint')
+ B(94,21.93,.17,13.86,1.49,.38,'hedge')
+ B(137.61,12.93,.012,36.64,6.79,.151,'park')
+ court_detail(o)
+ for x in row(121,150,9):bush(o,x,15.09,.18,1.17,1.37,'hedge')
+ # Garden surface and the return around the research building.
+ B(85.46,49.47,.765,2.84,53.36,.083,'pave')
+ B(90.71,70.01,.761,7.66,12.28,.079,'pave')
+ B(120.09,55.05,.778,66.42,3.26,.072,'pave')
+ for y in (53.35,56.75):B(120.09,y,.798,66.42,.14,.081,'grey')
+ for x in range(88,154,2):B(x,55.05,.85,.018,3.25,.006,'grey')
+ for y in range(26,76,2):B(85.46,y,.848,2.83,.018,.006,'grey')
+ for x in range(92,151,4):
+  for i in range(5):B(x-.4+.2*i,55.05,.856,.112,1.66,.009,'grey')
+ gardenStart=len(o.v)
+ treeStart=len(green.objects)
+ for x in (106,127):
+  B(x,45.6,.165,1.99,15.43,.035,'pave')
+ for i in range(45):
+  x=107+i*.98;y=42.68+2.63*sin(i*.192)
+  o.cyl(x,y,.169,1.009,.042,'pave',20)
+ for x in range(94,150,4):
+  tree(x,38.13,1);green.objects[-1].scale=(.76,.76,1.75)
+ for i in range(2):
+  for j in range(10):
+   x=97.4+j*5.36+rr(-.28,.28);y=59.21+i*4.5+rr(-.41,.41)
+   o.cyl(x,y,.164,.86,.016,'mulch',14)
+   tree(x,y,rr(.34,.52))
+ for j in range(11):
+  x=90.87+j*5.72
+  tree(x,51.42,rr(.33,.45))
+  if j%2==0:tree(x+1.41,41.61,rr(.54,.76))
+ for x,y,r in [(88.2,58.5,.69),(90.8,65.8,.74),(94.1,44,.72),(134,57.35,.87),(143,47,1.21),(152,58.2,1.11)]:
+  tree(x,y,r)
+ for x,y in [(93,65.5),(100,40.6),(110,48.4),(135,36.94),(143,64.4),(145,43),(92,59.35),(128,59.6)]:
+  for j in range(10):
+   bush(o,x+rr(-2.2,2.2),y+rr(-1.15,1.15),.16,rr(.42,1),rr(.44,1.17),['edge','olive','hedge'][j%3])
+ for j in range(7):
+  bush(o,125+1.02*j,50+sin(j)*.6,.16,1.2,1.53,'rosebush')
+ for x in [150.7]:
+  for y in row(26,72,13):
+   if abs(y-55.05)<3.6:continue
+   tree(x,y,1,3)
+   t=green.objects[-1];t.scale=(.68,.68,rr(1.72,2.23))
+ for x in range(96,145,2):
+  bush(o,x,66.94,.2,1.23,1.09,'hedge')
+ # Small garden border and a break along the path to the office plaza.
+ for x in (87.42,147.7):
+  for y in (44.78,60.07):B(x,y,.17,.31,10,.18,'sill')
+ o.v[gardenStart:]=[(x,y,z+.65) for x,y,z in o.v[gardenStart:]]
+ for t in list(green.objects)[treeStart:]:
+  x,y,_=t.location
+  if 35.8<=y<=68.5 or 100<=x<=156 and 29.37<=y<35.8:t.location.z=.77
+ o.finish(note='科研楼楼梯平台右转进入，西侧为连续斜草坛')
+east_court()

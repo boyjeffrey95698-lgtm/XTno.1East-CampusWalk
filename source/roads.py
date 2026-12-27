@@ -36,6 +36,17 @@ for a,b_ in ((7.25,106),(117,174),(186,236.7),(241.3,264),(270,274.5)):
 # No planting across a crossing, an entrance or a path out of either garden.
 for y in (12,19,26,33,40,47,62,69,76,83,90,97,103,121,128,135,142,149,156,163,170,190,197,204,211,218,225,232,245,252,259):
  for x in (154.81,165.19):
+  # The southernmost verge trees sit in the lawn itself.
+  if x<156 and y in (12,19):
+   B(154.135,y,.15,1.1,1.68,.028,'park')
+   tree(154.07,y,.81)
+   t=green.objects[-1];t.location.z=.17
+   # Leave walking clearance beneath the lower canopy.
+   low=min((t.data.vertices[k].co.z for face in t.data.polygons
+            if t.data.materials[face.material_index].name.startswith('leaf')
+            for k in face.vertices),default=3)
+   if low>0:t.scale.z=max(t.scale.z,2.22/low)
+   continue
   B(x,y,.151,1.32,1.32,.039,'grey')
   B(x,y,.19,1.09,1.09,.017,'bark')
   tree(x,y,.81);green.objects[-1].location.z=.201

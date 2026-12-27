@@ -40,13 +40,22 @@ def east_court():
  for i in range(4):
   y=9.62+3.83*i;w=39.16 if i<=2 else 26.05
   B(80+w/2,y,.14,w,.14,.017,'joint')
- B(94,21.93,.17,13.86,1.49,.38,'hedge')
- B(137.61,12.93,.012,36.64,6.79,.151,'park')
+ B(90.585,21.87,.133,7.03,1.35,.417,'hedge')
+ # Turf runs from the last forecourt tile to the east sidewalk.
+ B(136.3725,12.93,.012,34.425,6.79,.151,'park')
+ # Continue the turf around both outer corners, stopping at the footway.
+ B(151.2925,22.8475,.012,4.585,13.045,.151,'park')
+ B(150.2925,70.25,.012,6.585,3.5,.151,'park')
  court_detail(o)
  for x in row(121,150,9):bush(o,x,15.09,.18,1.17,1.37,'hedge')
  # Garden surface and the return around the research building.
  B(85.46,49.47,.765,2.84,53.36,.083,'pave')
- B(90.71,70.01,.761,7.66,12.28,.079,'pave')
+ # L-shaped landing leaves an unbroken planting bed at the southwest tree.
+ B(90.71,72.115,.761,7.66,8.07,.079,'pave')
+ B(87.885,65.975,.761,2.01,4.21,.079,'pave')
+ B(91.715,65.975,.785,5.65,4.21,.067,'park')
+ B(88.92,65.975,.84,.06,4.21,.029,'sill')
+ B(91.715,68.05,.84,5.65,.06,.029,'sill')
  B(120.09,55.05,.778,66.42,3.26,.072,'pave')
  for y in (53.35,56.75):B(120.09,y,.798,66.42,.14,.081,'grey')
  for x in range(88,154,2):B(x,55.05,.85,.018,3.25,.006,'grey')
@@ -87,10 +96,14 @@ def east_court():
   bush(o,x,66.94,.2,1.23,1.09,'hedge')
  # Small garden border and a break along the path to the office plaza.
  for x in (87.42,147.7):
-  for y in (44.78,60.07):B(x,y,.17,.31,10,.18,'sill')
+  for y in (44.78,60.07):
+   end=63.87 if x<88 and y>55 else y+5
+   B(x,(y-5+end)/2,.158,.18,end-y+5,.047,'sill')
  o.v[gardenStart:]=[(x,y,z+.65) for x,y,z in o.v[gardenStart:]]
  for t in list(green.objects)[treeStart:]:
   x,y,_=t.location
-  if 35.8<=y<=68.5 or 100<=x<=156 and 29.37<=y<35.8:t.location.z=.77
+  if abs(x-90.8)<.01 and abs(y-65.8)<.01:t.location.z=.844
+  elif abs(x-150.7)<.01 and (y<29.37 or y>68.5):t.location.z=.155
+  elif 35.8<=y<=68.5 or 100<=x<=156 and 29.37<=y<35.8:t.location.z=.77
  o.finish(note='科研楼楼梯平台右转进入，西侧为连续斜草坛')
 east_court()

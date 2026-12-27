@@ -58,6 +58,25 @@ def dorms():
    if dist<8:
     beam(o,(x0,fy,19.27),(x0,fy+.83,19.59),.101,'sill')
     o.cyl(x0,fy+.83,19.55,.081,2.59,'sill',10)
+  # Outward elevations opposite the covered link.
+  outer=pos(width)
+  for j in range(6):
+   z=.92+j*3.75
+   for i,v in enumerate((3.2,6.33,9.33,12.56,15.68,18.83)):
+    if j==5 and v>10 or side<0 and not j and i in (3,4):continue
+    w=2.04 if i in (1,2,3) else 1.55
+    B(outer+side*.06,front+v,z,.16,w,2.07,'glass')
+    B(outer+side*.15,front+v,z+1.53,.06,w,.072,'steel')
+    B(outer+side*.15,front+v,z,.06,.058,1.57,'steel')
+    B(outer+side*.12,front+v,z-.085,.27,w+.12,.09,'grey')
+  if side<0:
+   v=front+14.12
+   B(21.91,v,.5,.25,5.24,2.96,'foyer')
+   for i in range(-2,3):B(21.76,v+i*1.26,.51,.09,.064,2.99,'frame')
+   B(21.7,v,1.62,.06,5.16,.09,'jadePane')
+   B(20.68,v,3.52,2.77,6.84,.21,'grey')
+   B(20.66,v,3.74,2.8,6.87,.058,'steel')
+   for i in range(4):B(21.05+i*.22,v,.06,1.9-.44*i,6.1-.19*i,.12*(i+1),'basalt')
   # The numbered panels face south, just outside the paired windows.
   u=pos(2.52);yf=front-1.145
   for j,c in enumerate(word[:4]):

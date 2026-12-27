@@ -1,4 +1,7 @@
-import {sets,exposure,front,rear,loadSurfaces,meadow,captureCampus} from './surface.js'
+import {createStudent} from './student.mjs'
+import {makeSteps} from './footsteps.mjs'
+import {createMotion} from './gait.mjs'
+import {shoeSamples,stepSurface,sets,exposure,front,rear,loadSurfaces,meadow,captureCampus} from './surface.js'
 import {installFlag} from './flag.mjs';
 import {setupMap} from './atlas.js';
 import * as T from 'three';
@@ -631,6 +634,14 @@ function obtain(sceneIn){
  }else for(let obj of list){
  let v=geo.clone().applyMatrix4(obj.matrixWorld)
  if(/^(B0|S03|S08|S10|F02|F08|G02a)/.test(obj.parent?.name)||/^(B0|S03|S08|S10|F02|F08|G02a)/.test(obj.name))indexShell(v)
+ if(k==='eastScreen'){
+  const screenPane=new T.Mesh(v,new T.MeshBasicMaterial({color:0x0f1929,transparent:true,opacity:.19,depthWrite:false}))
+  world.add(screenPane);continue
+ }
+ if(k==='canopyGlass'){
+  const pane=new T.Mesh(v,new T.MeshStandardMaterial({color:0xaccbd3,roughness:.24,transparent:true,opacity:.52,depthWrite:false}))
+  world.add(pane);continue
+ }
  if(obj.name.startsWith('B01 内院横幅')||obj.parent?.name.startsWith('B01 内院横幅')){
   const panel=new T.Mesh(v,m)
   panel.receiveShadow=true;world.add(panel);interiorSigns.push(panel)
@@ -720,9 +731,11 @@ function reflect(){
  reflection.value=rt.texture;recording.value=0;sky.position.copy(cam.position)
 }
 let weather=0,air=false,third=false,running=false,muted=true,ac,master,windGain,rainGain,buff
+let playStep
 function createAudio(){
  ac=new (window.AudioContext||window.webkitAudioContext)()
  master=ac.createGain();master.gain.value=0;master.connect(ac.destination)
+ playStep=makeSteps(ac,master,shoeSamples)
  buff=ac.createBuffer(1,ac.sampleRate*5,ac.sampleRate)
  const a=buff.getChannelData(0)
  for(let i=0;i<a.length;i++)a[i]=Math.random()*2-1
@@ -761,12 +774,12 @@ function ambience(r,s){
  windGain.gain.setTargetAtTime((.043+.013*sin(audioTime*.79)+.015*s)*(shelter?.42:1),audioTime,.17)
  rainGain.gain.setTargetAtTime((shelter?.036:.105)*r*(.93+.07*sin(audioTime*1.26)),audioTime,.13)
 }
-function step(){
- if(!ac||muted)return
- const t=ac.currentTime,z=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain()
- z.buffer=buff;f.frequency.value=390+710*snow.value+290*rain.value
- g.gain.setValueAtTime(.34,t);g.gain.exponentialRampToValueAtTime(.001,t+.16)
- z.connect(f).connect(g).connect(master);z.start(t,Math.random()*4,.18)
+function contact(side,run,landing,strength){
+ const advance=landing?0:.29,px=x+advance*sin(turn),py=y+advance*cos(turn)
+ footprintAt(px,py,turn,side)
+ if(!ac||muted||document.hidden||ac.state!=='running')return
+ const inside=underWing(px,py)
+ playStep(side,run,landing,strength,stepSurface(px,py),inside?0:wet.value,inside?0:packSnow.value,inside)
 }
 const wx=Array.from($('weather').children);
 let dusk=false,dayProgress=1,wxProgress=1,dayFrom=0,rainFrom=0,snowFrom=0,lastSnow=0,wetFrom=0,packFrom=0
@@ -840,31 +853,9 @@ const glowMaterial=new T.SpriteMaterial({map:new T.CanvasTexture(speck),color:0x
 for(const x of [-40,-8,24,56])for(const y of [119.45,152,174.4])for(const d of [-1,1]){
  const light=new T.Sprite(glowMaterial);light.position.set(x+d*.83,6.16,-y);light.scale.set(4.7,4.7,1);scene.add(light)
 }
-const kid=new T.Group(),body=new T.Group(),limbs=[];scene.add(kid);kid.add(body);
-function shape(group,g,c,x,y,z,a,b,d){
- let m=new T.Mesh(g,new T.MeshLambertMaterial({color:c}));m.position.set(x,y,z);m.scale.set(a,b,d);group.add(m);return m
-}
-function joint(parent,x,y,z){let a=new T.Group();parent.add(a);a.position.set(x,y,z);return a}
-const navy=0x243654,white=0xf7f7ef,blue=0x3163a2,hair=0x222532,skin=0xf0b88c;
-let ball=new T.SphereGeometry(1,18,13),bar=new T.CapsuleGeometry(.5,1,5,12),cube=new T.BoxGeometry();
-shape(body,bar,white,0,1.14,0,.443,.35,.282)
-shape(body,bar,blue,0,1.32,0,.47,.17,.309)
-shape(body,ball,skin,0,1.59,0,.155,.188,.163)
-shape(body,ball,hair,0,1.665,.023,.177,.156,.18)
-shape(body,ball,hair,0,1.59,.09,.159,.143,.112)
-for(let i=0;i<11;i++)shape(body,ball,hair,.138*sin(i*.49),1.705+.034*cos(i*3),.119*cos(i*.49),.06,.087,.074)
-shape(body,bar,navy,0,1.18,.185,.365,.266,.185)
-shape(body,bar,blue,0,1.083,.268,.296,.107,.065)
-shape(body,cube,0xe6bb74,0,1.23,.281,.081,.034,.014)
-for(let d of [-1,1]){
- let leg=joint(body,.115*d,.89,0),knee=joint(leg,0,-.4,0),arm=joint(body,.245*d,1.36,0),elbow=joint(arm,0,-.288,0);
- limbs.push({d,leg,knee,arm,elbow});shape(leg,bar,navy,0,-.17,0,.206,.31,.208);shape(knee,bar,navy,0,-.162,0,.171,.259,.183);
- shape(knee,ball,white,0,-.411,-.049,.099,.073,.158);shape(knee,ball,blue,0,-.38,-.021,.095,.063,.13);
- shape(arm,bar,white,0,-.12,0,.145,.225,.148);shape(arm,bar,blue,0,-.025,0,.156,.114,.159);
- shape(elbow,bar,white,0,-.106,0,.123,.171,.128);shape(elbow,ball,skin,0,-.284,0,.055,.078,.067);
- shape(body,bar,navy,.156*d,1.32,.068,.065,.142,.19)
-}
-let shadow=new T.Mesh(footprint,new T.MeshBasicMaterial({color:0x112133,transparent:true,opacity:.27,depthWrite:false}));shadow.rotation.x=-pi/2;shadow.scale.set(.35,.272,1);scene.add(shadow)
+const student=createStudent(),kid=student.root,motion=createMotion(student)
+scene.add(kid)
+let shadow=new T.Mesh(footprint,new T.MeshBasicMaterial({map:glowMaterial.map,color:0x091327,transparent:true,opacity:.72,depthWrite:false}));shadow.rotation.x=-pi/2;shadow.scale.set(.51,.48,1);scene.add(shadow)
 
 
 const gateSpawn=['校门内路',-5.355,-.845,-.0024,.0105]
@@ -883,8 +874,9 @@ const spots=[
  ['红旗广场',-4,22,.15,.177],['体育中心南北路',160,122,0,.038],
  ['球场南路',175,2.55,pi/2,.04],['门卫北路',-31,4.23,pi/2,.045]
 ]
-let x,y,h=0,yaw,pitch,flyH=0,vy=0,backup,walk=0,distance=0,side=1,turn=0,up=0,dn=0,keys={},jx=0,jy=0;
+let x,y,h=0,yaw,pitch,flyH=0,vy=0,backup,turn=0,up=0,dn=0,keys={},jx=0,jy=0;
 function setView(garden=false){
+ motion.reset()
  lookX=lookY=edgeX=edgeY=0
  if(garden!==gardenLens){gardenLens=garden;resize()}
  $('air').classList.toggle('active',air);$('jump').querySelector('span').textContent=air?'上升':'跳跃';
@@ -896,7 +888,6 @@ function setView(garden=false){
 function returnToGate(){
  stopInputs()
  third=false
- walk=distance=0
  visit(spots.indexOf(gateSpawn))
 }
 function visit(i){
@@ -992,7 +983,24 @@ const photoSpots=[
  [59,33,20,.97,-.66,1.04,'斜草坛西路'],
  [-43,53.4,7.2,-1.555,-.278,1.2,'教学楼南路西口'],
  [-42,111.4,7.2,-1.555,-.278,1.2,'教学楼北路西口'],
- [177,32.8,3.89,-1.16,-.067,1.15,'羽毛球场西栅栏']
+ [177,32.8,3.89,-1.16,-.067,1.15,'羽毛球场西栅栏'],
+ [-30,159,19,.047,-.21,1.02,'学生餐厅南立面'],
+ [-47,178,20,-.41,-.57,.86,'餐厅西楼梯'],
+ [5.4,191,1.75,0,.09,.93,'餐厅东楼梯'],
+ [11.1,202.3,5.6,.96,.175,1.44,'公寓①西门'],
+ [164,207,9,-1.14,.1,1.34,'公寓②东窗'],
+ [69,63,12,.73,-.16,.83,'科研楼西立面'],
+ [65,85.46,1.8,-pi/2,.04,.99,'教学楼东入口'],
+ [-64,85.46,1.8,pi/2,.04,.99,'教学楼西入口'],
+ [-61.2,213.35,6.95,1.46,.02,.81,'餐厅二楼西门'],
+ [50,84,48,1.57,-.78,1.09,'科研楼西侧俯瞰'],
+ [-75,174,37,.47,-.58,.88,'餐厅西侧俯瞰'],
+ [81,62,10,1.09,-.59,.81,'科研楼西南树池'],
+ [95.2,14,7.6,1.03,-.69,.89,'办公楼南入口'],
+ [113,3.7,13,1.04,-.57,.86,'办公楼草坪小路'],
+ [144,4,12,.54,-.59,.92,'办公楼东南转角'],
+ [-65.7,192,17,.34,-.58,.89,'餐厅西梯墙顶'],
+ [134,4,35,0,-1.29,.8,'办公楼南侧俯瞰']
 ]
 function photo(i){
  localFlight=false;if(!air){backup=[x,y,yaw,pitch];h=vy=0;air=true}
@@ -1061,7 +1069,22 @@ for(const button of [$('jump'),$('view')]){
   button.setPointerCapture(e.pointerId)
  }
 }
+$('expandView').onclick=$('full').onclick
+document.addEventListener('fullscreenchange',()=>{
+ const active=!!document.fullscreenElement
+ for(const id of ['expandView','full']){
+  const btn=$(id)
+  btn.title=active?'退出全屏':'全屏'
+  btn.setAttribute('aria-label',btn.title)
+  btn.setAttribute('aria-pressed',String(active))
+ }
+ resize()
+})
 window.onkeydown=e=>{
+ if(!$('wait').hidden){
+  if(!e.repeat&&(e.code==='Enter'||e.code==='Space'))$('wait').click()
+  e.preventDefault();return
+ }
  let c=e.code;if(e.altKey||e.ctrlKey||e.metaKey)return;
  if(!$('atlas').hidden){
   if(c==='Escape'||c==='KeyM'&&e.target!==$('find'))atlas.toggle(false)
@@ -1115,7 +1138,7 @@ async function captureView(){
  }catch{if(token===lockSerial)edgeMode()}
 }
 canvas.onpointerdown=e=>{
- canvas.focus();$('panel').hidden=true;
+ canvas.focus({preventScroll:true});$('panel').hidden=true;
  if(e.pointerType==='mouse'){if(e.button===0)captureView();return}
  if(drag!==-1)return;ox=e.clientX;oy=e.clientY;drag=e.pointerId;canvas.setPointerCapture(drag)
 }
@@ -1188,11 +1211,15 @@ function stopInputs(){
 function deactivate(){stopInputs();releaseView()}
 window.addEventListener('blur',deactivate)
 window.addEventListener('pagehide',deactivate)
-window.addEventListener('orientationchange',stopInputs)
+window.addEventListener('orientationchange',()=>{stopInputs();requestAnimationFrame(resize)})
+window.visualViewport?.addEventListener('resize',resize)
 window.addEventListener('touchend',e=>{if(!e.touches.length){clearStick();drag=ascendId=descendId=-1;up=dn=0}},true)
 window.addEventListener('touchcancel',e=>{if(!e.touches.length)stopInputs()},true)
 document.addEventListener('contextmenu',e=>{if(e.target.closest('header,footer,#screen'))e.preventDefault()})
-block=[[-18.7,18.7,65,105.2],[-61.14,-17.05,61.25,64.13],[17.05,61.14,61.25,64.13],[-17.94,-13.2,60.22,66],[13.2,17.94,60.22,66],[-22.24,-11.74,115.73,116.86],[11.74,22.24,115.73,116.86],[94,146.5,68.02,80.4],[85,144.5,90.4,102.7],[135,144,79,92],[85.48,96,75.25,91],[86.77,96,74.22,75.26],[85.86,87,22.4,36.26],[86.54,101.5,22.15,38.32],[110.9,149.5,15.81,29.9],[110,115.2,14.96,17.8],[79.7,84.38,92,104.1],[86.92,101.1,20.87,22.8],[91.2,150,65.41,68.65],[21,71,197.5,233],[83,151,195.8,233],[-65,11,195,258],[28,66,242,259],[167.48,192.46,122.62,237.38],[192.76,196.77,123.6,142.7],[192.76,196.77,143.4,163.02],[192.76,196.77,196.98,216.6],[192.76,196.77,217.3,236.4],[21.5,32.2,196.5,199],[59.7,70.5,196.45,199],[83.45,94,194.96,196.2],[70,71.39,201,211],[82.61,84,201,211],[79.72,84.24,9.32,18.72],[84.09,86.85,9.55,18.49],[197.1,202.24,135.92,138.52],[15,24.1,-4.7,1.45],[-24.1,-15,-4.7,1.45],[-6.39,15.2,-4.04,-3.02],[8.4,13.6,-10.8,-6.25],[-2.12,2.12,8.72,9.61],[-8,8,103,105.4]]
+block=[[-18.7,18.7,65,105.2],[-61.14,-17.05,61.25,64.13],[17.05,61.14,61.25,64.13],[-17.94,-13.2,60.22,66],[13.2,17.94,60.22,66],[-22.24,-11.74,115.73,116.86],[11.74,22.24,115.73,116.86],[94,146.5,68.02,80.4],[81.56,144.5,90.6,102.7],[135,144,79,92],[85.48,96,75.25,91],[86.77,96,74.22,75.26],[85.86,87,22.4,36.26],[86.54,101.5,22.15,38.32],[110.9,149.5,15.81,29.9],[110,115.2,14.96,17.8],[86.92,94.1,20.87,22.8],[91.2,150,65.41,68.65],[21.48,71,197.5,233],[83,151,195.8,233],[-56.25,10.22,200.04,255.78],
+ [-62.31,-44.79,191.57,193.22],[-18.84,-16.27,191.65,192.71],
+ [-62.36,-61.49,192.9,217.24],[-62.16,-55.93,216.49,217.24],
+ [28,66,242,259],[167.48,192.46,122.62,237.38],[192.76,196.77,123.6,142.7],[192.76,196.77,143.4,163.02],[192.76,196.77,196.98,216.6],[192.76,196.77,217.3,236.4],[21.5,32.2,196.5,199],[59.7,70.5,196.45,199],[83.45,94,194.96,196.2],[70,71.39,201,211],[82.61,84,201,211],[79.72,84.24,9.32,18.72],[84.09,86.85,9.55,18.49],[197.1,202.24,135.92,138.52],[15,24.1,-4.7,1.45],[-24.1,-15,-4.7,1.45],[-6.39,15.2,-4.04,-3.02],[8.4,13.6,-10.8,-6.25],[-2.12,2.12,8.72,9.61],[-8,8,103,105.4]]
 const archPosts=[];
 for(let i=0;i<=10;i++){
  const a=-.088+(pi/2+.176)*i/10
@@ -1246,8 +1273,7 @@ function free(a,b){
  if(abs(b-8.61)<.52&&abs(u-7.53)<.52)return false
  if(u>=18.7&&u<62&&b>65&&b<105.45){
   if(u>56.38&&(b<77.62||b>93.33))return false
-  if(u>55.25&&u<61.47&&min(abs(b-78.14),abs(b-92.78))<.59)return false
-  if(abs(u-60.74)<.57&&min(abs(b-83.02),abs(b-87.9))<.57)return false
+  if(min(abs(u-60.74),abs(u-55.86))<.57&&min(abs(b-83.02),abs(b-87.9))<.57)return false
   if(min(abs(b-76.22),abs(b-94.68))<.51)
    for(let i=0;i<7;i++)if(abs(u-20.12-i*4.68)<.48)return false
   if(min(abs(b-66.36),abs(b-104.59))<.55)
@@ -1328,7 +1354,29 @@ function stairGarden(u,y){
  const end=u>=31.9?.185:.238
  return top+(end-top)*(y-near)/max(.06,far-near)
 }
+function officePathY(t){
+ const k=clamp((t-.82)/.18,0,1),blend=k*k*(3-2*k)
+ return (12.05+.87*sin(3*pi*t)*sin(pi*t))*(1-blend)+10.34*blend
+}
 function floorAt(x,y){
+ if(x>=119.16&&x<=153.585&&y>=9.54&&y<=16.325){
+  const t=(x-119.16)/34.425
+  return abs(y-officePathY(t))<=.78?.192-.022*max(0,1-t*18,(t-1)*18+1):.163
+ }
+ if(x>=149&&x<=153.585&&y>=16.325&&y<29.37||x>=147&&x<=153.585&&y>68.5&&y<=72)return .163
+ if(x>=153.585&&x<156&&y>=9.54&&y<29.37)return x<=154.685&&min(abs(y-12),abs(y-19))<=.84?.178:.151
+ if(x>=-62&&x<=-56&&y>=217&&y<=255.5)return .095
+ if(y>185&&y<217&&x<11&&x>=-62){
+  const stair=(run,n)=>.16*clamp(Math.ceil(run-1e-6),0,n)
+  if(x<=-45&&y>=193&&y<200)return .095+stair((-45-x)/.5,12)
+  if(x<=-56&&y>=200)return 2.015+stair((y-200)/.45,10)+stair((y-206.5)/.45,10)
+  if(abs(x+28)<=12.5&&y>=190.5)return y<191.06?.215:.335
+  if(y>=185.53)return .095
+ }
+ if(x>=20.1&&x<=22&&abs(y-212.12)<=3.05){
+  const levels=min(Math.floor((x-20.1)/.44),Math.floor((3.05-abs(y-212.12))/.095))
+  return .18+.12*clamp(levels,0,3)
+ }
  const u=abs(x)
  if(x>=156&&x<=164&&y>=-2.15&&y<=281.5)return .127
  if(x>164&&x<169&&y>=107.39&&y<=116.55)return .123
@@ -1394,15 +1442,18 @@ function floorAt(x,y){
   if(x<=87)return .754
   return max(.145,.75-.078*Math.floor((x-87)/.53))
  }
- if(x>=80&&x<=86&&y>76.15&&y<91.18)return min(.86,.16+.1*Math.floor((x-80)/.51));
+ if(x>=80&&x<=86&&y>76.15&&y<91.18)return clamp(.16+.1*Math.floor((x-80.025)/.51),.16,.86);
  if(x>=84&&x<=156.5&&y>=22.8&&y<=76.15){
   if(x>=153.3&&abs(y-55.055)<=1.765)return .7-.15*min(4,Math.floor((x-153.3)/.64))
   if(x<=86.88||x<=94.55&&y>63.86||abs(y-55.05)<1.64)return .85
   if(y>=35.8&&y<=68.5||x>=100&&x<=156&&y>=29.37&&y<=35.9)return .81
  }
  if(x>80&&x<156.5&&y>=9.5&&y<76.15){
-  const d=(x-101.5)*(-.563)+(22.8-y)*.8265,u=(x-101.5)*.8265+(22.8-y)*.563
-  if(d>0&&d<6.8&&abs(u-4.51)<6.3)return .79-.117*clamp(Math.ceil(max((d-3.29)/.7,(abs(u-4.51)-4.38)/.7)),0,5)
+  const length=hypot(9.4,6.4)
+  const d=((22.8-y)*9.4-(x-101.5)*6.4)/length,u=((x-101.5)*9.4+(22.8-y)*6.4)/length
+  const step=Math.ceil(max((d-3.285)/.7,(abs(u-4.51)-4.38)/.35)-1e-7)
+  if(y>=20.885&&y<=22.375&&x>=95.6&&u<=.13)return .135+.655*min(16,1+Math.floor((x-95.6)/.24))/16
+  if(d>=-.045&&step<=5)return .79-.117*max(0,step)
   return y>36?.2:.145
  }
  if(y>49.5&&y<56.6)return .078;
@@ -1422,11 +1473,12 @@ function canStep(a,b){
  if(!free(a,b))return false
  // The asphalt beside the west rail sits 15 mm below the rubber apron.
  if(a>=194&&a<=197.45&&b>81.24&&b<81.81)return abs(floorAt(a,b)-floorAt(x,y))<.35+h
- if((abs(a)<62&&b<32)||(a>79&&b<92)||(a>82&&a<152&&b>116&&b<175)||(a> -21&&a<15&&b>54&&b<66))return abs(floorAt(a,b)-floorAt(x,y))<.34+h
+ if((a<22&&b>185)||(abs(a)<62&&b<32)||(a>79&&b<92)||(a>82&&a<152&&b>116&&b<175)||(a> -21&&a<15&&b>54&&b<66))return abs(floorAt(a,b)-floorAt(x,y))<.34+h
  return true
 }
 const key=c=>keys[c]||0;
-const groundSpeed={normal:4.5,fast:12};
+let followDistance=0
+
 function tick(dt){
  const smoothing=1-Math.exp(-dt*70)
  turnView(lookX,lookY,smoothing)
@@ -1434,7 +1486,7 @@ function tick(dt){
  if(softLook)turnView(edgeX*2.24,edgeY*1.42,dt)
  const fast=running||key('ShiftLeft')||key('ShiftRight'),f=key('KeyW')-key('KeyS')+jy,r=key('KeyD')-key('KeyA')+jx;
  yaw+=(key('ArrowRight')-key('ArrowLeft'))*1.85*dt;pitch=clamp(pitch+(key('ArrowUp')-key('ArrowDown'))*dt*1.4,air?-1.548:third?-.98:-1.36,third&&!air?.54:1.33);
- let speed=air?(fast?105:45):(fast?groundSpeed.fast:groundSpeed.normal),dist=speed*dt/max(1,hypot(f,r)),sx=sin(yaw),sy=cos(yaw),dx=(f*sx+r*sy)*dist,dy=(f*sy-r*sx)*dist,oldX=x,oldY=y;
+ let speed=air?(fast?105:45):motion.speed(dt,fast),dist=speed*dt/max(1,hypot(f,r)),sx=sin(yaw),sy=cos(yaw),dx=(f*sx+r*sy)*dist,dy=(f*sy-r*sx)*dist,oldX=x,oldY=y;
  if(air){
  const height=flyH-floorAt(x,y)
   const gain=localFlight?clamp(height/26,.17,1):1
@@ -1457,26 +1509,22 @@ function tick(dt){
  let travel=hypot(x-oldX,y-oldY),moving=travel>.0001&&!air;
  let ang=Math.atan2(x-oldX,y-oldY);
  if(moving)turn+=Math.atan2(sin(ang-turn),cos(ang-turn))*(1-Math.exp(-dt*16))
- walk+=((moving?1:0)-walk)*(1-Math.exp(-dt*14));
- if(moving&&!h){distance+=travel/(fast?2.4:1.25);if(distance>=1){distance-=1;step();footprintAt(x,y,ang,side);side=-side}}
- let phase=distance*pi+(side<0?pi:0),bob=.037*walk*abs(sin(phase)),floor=floorAt(x,y);
+ const bob=air?0:motion.advance(dt,travel,h,time.value,third,contact),floor=floorAt(x,y);
+ let followPitch=0
+ if(air||!third)followDistance=0
  shadow.visible=kid.visible=!air&&third;
  if(!air){
  if(third){
  kid.position.set(x,floor+h,-y);kid.rotation.y=-turn;
- shadow.position.set(x,floor+.026,-y);
- body.position.y=bob;body.rotation.x=-(fast?.15:.053)*walk;body.position.z=-body.rotation.x*.92
- for(let {d,leg,knee,arm,elbow} of limbs){
- let a=d*sin(phase)*walk;
- leg.rotation.x=h?.33*d+.32:a*(fast?.86:.56)+.12*walk;
- knee.rotation.x=h?-.69:-walk*(.15+max(0,-cos(phase)*d)*(fast?1.12:.67));
- arm.rotation.x=-a*(fast?.94:.5)-.11;
- elbow.rotation.x=.15+walk*(fast?1.05:.31)
- }
+ shadow.position.set(x,floor+.026,-y);shadow.material.opacity=.72/(1+2*h)
  let zoom=5.72;
  for(let j=.3;j<zoom;j+=.22)if(!free(x-sx*j,y-sy*j)){zoom=j;break}
  
- kid.visible=zoom>1.16;
+ // Ease out after clearing a wall. Keep the feet above the controls at the gate.
+ followDistance=!followDistance||zoom<followDistance?zoom:zoom+(followDistance-zoom)*Math.exp(-dt*8)
+ zoom=followDistance
+ followPitch=clamp(Math.atan2(1.67+.169*zoom,zoom)-.396,.082,.48)
+ shadow.visible=kid.visible=zoom>1.16;
  cam.position.set(x-sx*zoom*cos(pitch),max(floor+.55,floor+1.67+h+zoom*(.169-sin(pitch))),-y+sy*zoom*cos(pitch))
  }else cam.position.set(x,1.65+h+floor+bob,-y)
  }
@@ -1486,7 +1534,7 @@ function tick(dt){
  if(!air&&cam.position.x>70&&cam.position.x<84&&cam.position.z< -201.6&&cam.position.z> -210.6)cam.position.y=min(4.92,cam.position.y)
  
  if(near!==cam.near){cam.near=near;cam.updateProjectionMatrix()}
- cam.rotation.set(pitch-(third&&!air?.082:0),-yaw,0,'YXZ');sky.position.copy(cam.position);
+ cam.rotation.set(pitch-followPitch,-yaw,0,'YXZ');sky.position.copy(cam.position);
  const arcAngle=Math.atan2(y-145.5,x-118)
  const eastName=x>=156&&x<=164&&y>7.25&&y<278&&abs(y-180)>6?'体育中心南北路':
   x>168&&x<=310&&y>=-2.15&&y<7.25?'球场南路':
@@ -1586,6 +1634,16 @@ async function start(){
  reflect()
  for(const update of seasons)update(0)
  steps.remove(sample)
- qualityStamp=performance.now()+800
- loop(performance.now());$('wait').hidden=true
+ const splash=$('wait')
+ $('info').textContent='点击任意处进入'
+ splash.classList.add('ready')
+ const refreshIntro=()=>{resize();R.render(scene,cam)}
+ refreshIntro()
+ window.addEventListener('resize',refreshIntro)
+ splash.addEventListener('click',()=>{
+  window.removeEventListener('resize',refreshIntro)
+  stopInputs();splash.hidden=true;document.body.classList.remove('starting')
+  last=performance.now();qualityStamp=last+800
+  requestAnimationFrame(loop)
+ },{once:true})
 }start().catch(e=>{console.error(e);$('info').textContent=e.message})

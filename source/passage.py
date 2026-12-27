@@ -6,13 +6,10 @@ def portico(d):
  B(d*58.18,85.46,3.43,5.18,16.25,10.26,'cream')
  for a in [78.14,83.02,87.9,92.78]:
   if a in (83.02,87.9):
-   # Two square columns just inside the facade leave the gallery open behind them.
-   B(d*60.74,a,.134,.54,.54,3.296,'limestone')
-   B(d*60.74,a,.134,.62,.62,.23,'granite')
-   B(d*60.74,a,3.29,.66,.66,.14,'limestone')
-  else:
-   B(d*58.32,a,.105,5.42,.56,3.4,'limestone')
-   B(d*58.3,a,.109,5.58,.67,.28,'granite')
+   for u in (55.86,60.74):
+    B(d*u,a,.134,.54,.54,3.296,'limestone')
+    B(d*u,a,.134,.62,.62,.23,'granite')
+    B(d*u,a,3.29,.66,.66,.14,'limestone')
   B(d*60.9,a,3.45,.36,.51,10.36,'panel')
  for face in (-1,1):
   for f in range(3):
@@ -63,6 +60,7 @@ def portico(d):
     for j in range(12):
      t=j*pi/6
      beam(o,(x+.41*d,a-side*.65,z+.035),(x+.41*d+.237*cos(t),a-side*.65,z+.035+.237*sin(t)),.102,'vent')
+  if d<0:continue
   # The banner copy uses verified lines from the school inscription.
   for z,words in [(9.83,'好学深思　勤奋踏实　恒心向上　全面发展'),(13.21,'尊师爱生　文明礼貌　严细实恒　艰苦奋进')]:
    B(37.8*d,a-side*.47,z,29.8,.08,.65,'signInk')

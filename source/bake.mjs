@@ -3,7 +3,7 @@
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js'
 import {readFileSync,writeFileSync} from 'node:fs'
 import {deflateSync} from 'node:zlib'
-const buf=readFileSync(new URL('../Xintai_East_v20.glb',import.meta.url))
+const buf=readFileSync(new URL('../Xintai_East_v25.glb',import.meta.url))
 const {scene}=await new GLTFLoader().parseAsync(buf.buffer.slice(buf.byteOffset,buf.byteOffset+buf.length),'')
 scene.updateMatrixWorld(true)
 const N=2048,h=new Float32Array(N*N),lawn=new Uint8Array(h.length),roots=[]

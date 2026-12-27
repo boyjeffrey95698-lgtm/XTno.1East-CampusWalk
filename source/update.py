@@ -2,11 +2,11 @@ from pathlib import Path
 import tempfile, shutil, subprocess, os, sys, datetime
 here = Path(__file__).resolve().parent
 root = here.parent
-project = root/'Xintai_East_v20.blend'
+project = root/'Xintai_East_v25.blend'
 assert project.is_file()
 with tempfile.TemporaryDirectory(dir=root) as work:
     dest = Path(work)
-    model = dest / 'Xintai_East_v20.glb'
+    model = dest / 'Xintai_East_v25.glb'
     subprocess.run([sys.argv[1], '-b', '--factory-startup', '--disable-autoexec', str(project), '--python-exit-code', '1', '-P', str(here/'export.py'), '--', str(model)],check=True)
     subprocess.run([sys.executable, '-X','utf8',str(here/'pack.py')],env=dict(os.environ,XINTAI_STAGE=work),check=True)
     backup=root/'backups'/datetime.datetime.now().strftime('%Y%m%d-%H%M%S-%f')

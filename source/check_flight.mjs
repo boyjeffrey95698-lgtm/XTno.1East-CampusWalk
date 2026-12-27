@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import * as T from 'three'
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
 
-const file=fs.readFileSync(new URL('../Xintai_East_v20.glb',import.meta.url))
+const file=fs.readFileSync(new URL('../Xintai_East_v25.glb',import.meta.url))
 const {scene}=await new GLTFLoader().parseAsync(file.buffer.slice(file.byteOffset,file.byteOffset+file.length),'')
 const src=fs.readFileSync(new URL('game.js',import.meta.url),'utf8')
 const code=src.slice(src.indexOf('const flightGrid='),src.indexOf('function obtain('))
@@ -38,3 +38,11 @@ assert(test(181,96,2,0,-21,0)<1,'WC facade')
 assert(test(158,180,2,29,0,0)<1,'closed sports centre door')
 assert(test(32,70,2,0,0,9)<1,'floor over open parking')
 console.log('Actual facade, door and ceiling stop the camera')
+
+assert(test(5.39,195,2,0,8,0)<1,'recessed southeast stair')
+assert.equal(test(-59,211,6.92,0,4,0),1,'open west landing')
+assert(test(-59,214,6.92,5,0,0)<1,'flush west door')
+assert.equal(test(-59,219,6.92,0,20,0),1,'removed west annex')
+assert(test(-59,214,6.92,-5,0,0)<1,'west parapet')
+assert(test(83.6,86,10,0,7,0)<1,'north return')
+console.log('Dining hall and research wing collision OK')

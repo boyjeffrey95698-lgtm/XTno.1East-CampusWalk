@@ -84,17 +84,20 @@ def research():
  for x in (117.4,131.6):
   o.cyl(x,75,19.15,.24,.42,'frame')
   o.cyl(x,75,19.57,.38,.16,'steel')
- B(85.55,94.4,.06,.45,7.22,18.7,'cream')
- B(85.23,94.4,17.48,.24,7.45,.22,'apricot')
- B(85.18,94.4,.02,.42,7.46,.35,'grey')
- return_sign('B02 西墙','科研楼',85.245,95.72,15.04,2.25,1.28)
+ # Projecting north wing. The lettering looks south across the landing.
+ B(83.88,96.55,.04,4.06,11.31,18.91,'cream')
+ cornice(o,83.88,96.55,4.06,11.32,18.95)
+ B(81.81,96.55,17.91,.19,11.4,.22,'apricot')
+ B(83.86,90.84,17.91,4.21,.16,.22,'apricot')
+ B(81.81,96.55,.06,.21,11.4,.37,'grey')
+ return_sign('B02 南墙','科研楼',83.65,90.798,15.5,2.24,1.36,west=False)
  for j in range(5):
   z=.94+3.75*j
-  B(85.4,99.93,z,.49,2.69,2.86,'jadePane')
-  B(85.125,99.93,z+1.41,.08,2.73,.064,'frame')
-  B(85.125,99.93,z,.08,.069,2.86,'frame')
-  B(85.16,99.93,z-.126,.49,2.82,.126,'sill')
- B(91.01,83.39,.05,9.92,15.05,15.78,'cream')
+  B(81.78,96.59,z,.19,2.86,2.86,'jadePane')
+  B(81.66,96.59,z+1.41,.08,2.92,.064,'frame')
+  B(81.66,96.59,z,.08,.069,2.86,'frame')
+  B(81.68,96.59,z-.084,.29,3.05,.084,'sill')
+ B(91.01,83.39,.05,9.92,15.05,3.71,'cream')
  B(86.01,84.72,.68,.21,10.68,3.09,'foyer')
  for v in (79.41,82.31,86.52,89.93):
   B(85.76,v,.78,.58,.41,3.03,'limestone')
@@ -111,35 +114,36 @@ def research():
   for k,msg in enumerate([title,body]):
    ob=txt('B02 门右铭文 '+str(j)+str(k),msg,85.745,77.22,3.39-j*.621-k*.294,.85 if not k else (1.53 if not j else 3.21),.189 if not k else .173,'cinnabar')
    ob.rotation_euler.z=-pi/2
- B(85.73,79.027,1.37,.063,.191,1.19,'blue')
  for i in range(11):B(85.865,79.81+i, .7,.106,.081,3.11,'steel')
  for z in (.81,2.97,3.72):B(85.83,84.63,z,.081,10.61,.085,'steel')
  B(85.14,83.67,.06,2.18,15.04,.79,'terrace')
  for i in range(8):B(80.28+i*.51,83.67,.06,.516,15.03,.1*(i+1),'terrace')
  for i in range(8):B(80.04+i*.51,83.67,.14+.1*i,.049,15.07,.029,'sill')
- # Continuous rounded southwest corner and three horizontal slit windows.
- def slab(w,z,h,m):
-  p=[(95.1,91),(86.45-w,91)]+[(86.45+w*cos(pi+j*pi/32),77.25+w*sin(pi+j*pi/32)) for j in range(17)]+[(95.1,77.25-w)]
+ # Rounded return and three recessed bands. Carry the dark strips around the corner.
+ def slab(r,z,h,m):
+  p=[(95.1,91),(88-r,91)]+[(88+r*cos(pi+j*pi/32),77.64+r*sin(pi+j*pi/32)) for j in range(17)]+[(95.1,77.64-r)]
   o.extr(p,z,h,m)
- for z,h,w,m in [(.1,3.65,2.07,'cream'),(3.75,.33,2.46,'sill'),(4.08,11.49,2.06,'ink'),(15.57,.46,2.42,'cream'),(16.03,.11,2.15,'charcoal')]:
-  if z<1:B(90.64,76.42,.03,9.59,1.9,3.82,'cream')
-  else:slab(w,z,h,m)
+ slab(2.25,3.76,.39,'limestone')
  for j in range(3):
-  z=4.1+j*3.82
-  slab(2.28,z,1.33,'limestone')
-  slab(2.23,z+1.33,.66,'ink')
-  for v in range(6):B(84.17,79.02+2.22*v,z+1.32,.19,.23,.74,'cream')
-  B(84.339,85.74,z+2.06,.19,10.5,1.15,'jadePane')
-  slab(2.62,z+1.95,.195,'steel')
-  slab(2.39,z+3.27,.54,'cream')
-  for k in range(10):B(84.32,77.56+1.4*k,z+2.06,.145,.099,1.25,'steel')
- for x in (87.58,90.12,92.75):
-  B(x,75.02,.08,.86,.82,15.49,'cream')
+  z=4.15+3.82*j
+  slab(1.89,z,3.82,'jadePane')
+  slab(2.14,z,1.18,'limestone')
+  slab(2.09,z+1.18,.76,'ink')
+  for v in range(6):B(85.86,78.2+2.32*v,z+1.18,.24,.22,.76,'cream')
+  slab(2.38,z+1.94,.17,'steel')
+  slab(2.11,z+3.39,.43,'cream')
+  for k in range(10):B(86.08,80.6+k*1.09,z+2.11,.12,.065,1.28,'frame')
+  B(86,79.09,z+2.11,.27,2.97,1.28,'cream')
+ slab(2.56,15.61,.41,'grey')
+ slab(2.17,16.02,.1,'charcoal')
+ B(91.33,75.72,.1,6.52,.67,15.49,'cream')
  for z in (1.32,5.15,8.98,12.81):
-  for x in (88.85,91.47):B(x,74.68,z,1.53,.26,2.65,'ink')
+  for x in (89.37,92.12):
+   B(x,75.31,z,1.54,.23,2.54,'jadePane')
+   B(x,75.18,z+1.93,1.54,.08,.075,'steel')
  for i,c in enumerate('严细实恒'):
-  return_sign('B02 西廊横额',c,84.065,88.61-i*3.38,8.57,1,.95)
- for j in range(9):B(85.9+j,83.45,16.14,.037,14.4,.017,'frame')
+  return_sign('B02 西廊横额',c,85.77,88.98-i*3.22,8.56,1,.93)
+ for j in range(8):B(87+j,83.45,16.12,.037,13.6,.017,'frame')
  o.finish()
 
 def office():
@@ -187,14 +191,24 @@ def office():
  for j in range(4):
   panel(5.62,.29,3.73+j*3.81,11.31,.7,.58,'cream')
   for u in (1.38,5.35):panel(u,.207,3.07+j*3.81,2.79 if u<2 else 5.14,.084,.068,'steel')
- for i in range(6):panel(4.51,1.62+i*.35,.06,8.76+.7*i,3.33+.7*i,.73-.117*i,'terrace')
+ for i in range(6):
+  width=8.76+.7*i
+  run=3.33+.7*i
+  top=.79-.117*i
+  panel(4.51,run/2-.045,.06,width,run,top-.06,'terrace')
+  # Flush stone strip set back from each edge, cut to this tread's length.
+  panel(4.51,run-.111,top-.006,width-.14,.063,.014,'sill')
  for u in range(1,8):panel(u,.27,.79,.076,.14,2.86,'steel')
  panel(4.05,.28,3.01,7.71,.11,.103,'steel')
+ # Bring the side flight out of the hedge and meet the diagonal landing.
  for j in range(16):
-  B(97.84+j*.24,23.83,.145,.244,1.49,.094+.036*j,'tileRed')
- for d in [23.11,24.54]:
-  beam(o,(97.78,d,1.04),(101.64,d,1.61),.063,'steel')
-  for j in range(5):B(97.78+j*.946,d,.19,.056,.06,.84+j*.14,'steel')
+  B(95.72+j*.24,23.83,.135,.24,1.49,.655*(j+1)/16,'tileRed')
+ def join_x(y):return 101.5+(.13+sa*(25-y))/ca
+ o.extr([(99.44,23.085),(join_x(23.085),23.085),(join_x(24.575),24.575),(99.44,24.575)],.135,.655,'terrace')
+ for d in (23.15,24.51):
+  beam(o,(95.6,d,1.075),(99.44,d,1.73),.053,'steel')
+  for j in range(5):
+   B(95.6+j*.96,d,.14,.05,.05,.943+j*.16375,'steel')
  # Suspended bronze glass canopy with tie rods
  panel(4.85,2.64,4.08,9.54,4.95,.19,'warmGlass')
  panel(4.85,5.14,4.01,9.78,.14,.31,'sill')
@@ -222,7 +236,6 @@ def office():
   for x in [111.13,113.42]:
    B(x,17.404,j*3.81+2.18,1.64 if x>112 else .9,.18,.058,'frame')
    B(x,17.41,j*3.81+.93,.063,.18,1.87,'frame')
- for i in range(6):panel(4.51,3.26+i*.7,.795-.117*i,8.76+1.4*i,.069,.029,'sill')
  for u in (1.56,2.52,4.56,5.54):panel(u,.47,1.51,.05,.097,.76,'steel')
  panel(4.05,.47,1.89,7.65,.097,.085,'steel')
  o.finish()

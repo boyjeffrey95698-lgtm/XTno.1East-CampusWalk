@@ -1,7 +1,7 @@
 const fs=require('fs'),path=require('path'),assert=require('assert');
 const base=process.argv[2]||path.resolve(__dirname,'..');
 const code=fs.readFileSync(path.join(base,'source/game.js'),'utf8')
-const glb=fs.readFileSync(path.join(base,'Xintai_East_v20.glb'))
+const glb=fs.readFileSync(path.join(base,'Xintai_East_v25.glb'))
 const world=JSON.parse(glb.subarray(20,20+glb.readUInt32LE(12)).toString())
 const trees=world.nodes.filter(n=>n.name?.startsWith('G_乔木')).map(n=>[n.translation[0],-n.translation[2]])
 assert(trees.length>200)
@@ -168,3 +168,26 @@ for(const d of [-1,1]){
  route('cross all bays',[[d*58.3,80.58],[d*58.3,90.34]])
 }
 route('walk from gate spawn',[[spots[30][1],spots[30][2]],[-5.46,40]])
+
+for(const d of [-1,1]){
+ for(const y of [78.14,92.78])route('open ends',[[d*62,y],[d*54,y]])
+ for(const y of [83.02,87.9])assert(!free(55.86*d,y))
+}
+route('west dining stairs',[[-43,189],[-43,196.5],[-59,196.5],[-59,214],[-56.33,214]])
+route('east stair threshold',[[5.4,186],[5.4,200]])
+for(const x of [2.5,5.4,8.3])for(const y of [200.1,201,204,209])assert(!free(x,y),'east stair must stay closed')
+for(const x of [-60,-58,-56.33])assert(Math.abs(floor(x,214)-5.215)<.001)
+assert(!free(-56.18,214)&&!free(-61.83,205),'west door and parapet')
+assert(!free(82,93)&&free(82,90.3),'projecting research wing')
+route('west service path',[[-63.2,188],[-63.2,222],[-57,222]])
+
+route('dining canopy',[[-28,184],[-28,199.8]])
+route('dorm west',[[15,212.12],[21.47,212.12]])
+
+
+for(const [x,y] of trees){
+ for(const [l,r,b,t] of [[-62,-39,192,216.8],[-39,-16,190.5,200],[2,9,198,211],[19.98,22,209,215.2],[80,86,76,91],[55,61,77.6,93.3],[-61,-55,77.6,93.3]]){
+  assert(Math.hypot(Math.max(l-x,x-r,0),Math.max(b-y,y-t,0))>1.5,'tree clearance '+[x,y])
+ }
+}
+console.log('New entrances and stairways clear of trunks')

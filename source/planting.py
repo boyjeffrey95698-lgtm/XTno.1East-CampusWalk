@@ -35,11 +35,21 @@ def court_detail(o):
  B(85.45,20.92,.13,3.13,3.68,.623,'terrace')
  for j in range(8):
   B(87.29+.53*j,20.93,.14,.533,3.69,.61-.078*j,'terrace')
- # A low, curved walk east of the small square.
- for j in range(32):
-  def xy(k):return 119.12+.92*k,12.14+1.28*sin(k*.31)
-  o.line(*xy(j),*xy(j+1),.18,1.63,'terrace',.051)
-  o.cyl(*xy(j),.18,.81,.052,'terrace',12)
+ # One continuous ribbon, squared off at both paving joints. The east end
+ # lines up with the gap south of the first tree on the north-south drive.
+ def path_edge(i,side):
+  t=i/96
+  blend=max(0,min(1,(t-.82)/.18))
+  blend=blend*blend*(3-2*blend)
+  y=(12.05+.87*sin(3*pi*t)*sin(pi*t))*(1-blend)+10.34*blend
+  z=.192-.022*max(0,1-t*18,(t-1)*18+1)
+  return (119.16+34.425*t,y+.78*side,z)
+ for i in range(96):
+  l,r=path_edge(i,-1),path_edge(i,1)
+  ll,rright=path_edge(i+1,-1),path_edge(i+1,1)
+  o.add([l,ll,rright,r],[(0,1,2,3)],'terrace')
+  for a,b_ in [(l,ll),(rright,r)]:
+   o.add([a,b_,(*b_[:2],.124),(*a[:2],.124)],[(3,2,1,0)],'terrace')
 
 def topiary(o,x,y,h,r):
  o.cyl(x,y,.16,.06,h*.62,'grain',9)

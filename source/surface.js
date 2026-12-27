@@ -1,6 +1,13 @@
 import * as T from 'three'
 
 let lawnGrid
+export let shoeSamples
+export function stepSurface(x,y){
+ const i=Math.floor(80*5+x*5)+2048*Math.floor((320-y)*5)
+ if(lawnGrid?.[3*i+2] || (x>215&&x<284&&y>126&&y<234))return 'grass'
+ if(x>169&&x<302&&((y>9&&y<76)||(y>87&&y<270&&x>197)))return 'track'
+ return 'paving'
+}
 export const sets={},exposure={value:null},front={value:null},rear={value:null}
 export async function loadSurfaces(small){
  const bytes=id=>{
@@ -9,6 +16,7 @@ export async function loadSurfaces(small){
   for(let i=0;i<data.length;i++)buf[i]=data.charCodeAt(i)
   return new Blob([buf],{type:'image/webp'})
  }
+ shoeSamples=new Int16Array(await bytes('footsteps').arrayBuffer())
  const stream=bytes('terrain').stream().pipeThrough(new DecompressionStream('deflate'))
  const grid=new Uint8Array(await new Response(stream).arrayBuffer())
  const red=new Uint8Array(grid.length/3)

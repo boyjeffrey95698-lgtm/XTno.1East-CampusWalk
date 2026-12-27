@@ -255,36 +255,13 @@ include('faculty')
 include('teaching')
 include('entry')
 include('planting')
-include('residence')
-o=Model('B06 学生餐厅',arch,-27,228);B=o.box
-B(0,0,0,70,55,5,'slate')
-B(0,0,4.92,74,59,16.73,'chalk')
-B(0,0,21.65,72,57,.22,'grey')
-B(0,0,21.87,58,55,1.27,'roof')
-for x in row(-29,29,28):B(x,0,23.15,.17,55,.21,'steel')
-for y in row(-21,21,3):B(0,y,23.16,34,1.8,.29,'aqua')
-for side in [-1,1]:
- for x in row(-33,33,15):B(x,27.63*side,.37,3.93,.41,4.14,'glass')
- for y in row(-25,25,6):
-  B(37.1*side,y,5,.41,7.6,14.58,'ink')
-  for i in [-1,0,1]:B(37.37*side,y+i*2.5,5,.18,.16,14.58,'slate')
- B(0,side*28.76,4.2,75,2,.7,'chalk')
- for x in [-33,-31,-29,31,33,35]:B(x,29.62*side,6.7,.95,.27,13.68,'glass')
-B(-2.3,-29.75,5.51,49,1.97,15.42,'glass')
-for i,x in enumerate(row(-26.8,22.2,31)):
- for f in range(3):B(x,-30.84,5.69+5.06*f,1.55,.27,4.79,'slate' if (i+f*2)%7==0 else 'ink')
- B(x-.77,-31.18,5.46,.16,.77,15.61,'steel')
-for f in range(4):B(-2.3,-31.02,5.55+5.04*f,49,.34,.13,'slate')
-B(-2.3,-31.44,3.86,24.3,8,.57,'grey')
-for x in [-13,8.4]:B(x,-34.6,.1,.45,.51,3.78,'stone')
-for i,c in enumerate('学生餐厅'):txt('B06 名称',c,-.48,198.32,16.84-i*2.13,1.23,1.32)
-o.finish(.064)
-include('architecture')
 # Road hierarchy and plaza
 for k,c in dict(silverPath='d8d2c9',pinkKerb='b9897d',concrete='a49f98',terra='9e7166',carpet='6d9348',
  wine='632c3c',chartreuse='b2ba46',boxwood='305329',fir='245339',vine='558135',pergola='eee7d8',grain='885239',
  ivory='e8decc',bluestone='99968e',basalt='575052',shadowgap='777268',riser='c9baa4').items():mat(k,c)
 
+include('residence')
+include('architecture')
 include('roads')
 include('approach')
 include('passage')
@@ -380,13 +357,13 @@ for curve in list(b.data.curves):
  if curve.users == 0: b.data.curves.remove(curve)
 for font in list(b.data.fonts):
  if font.filepath and font.filepath != '<builtin>': b.data.fonts.remove(font)
-b.ops.wm.save_as_mainfile(filepath=str(out_dir / 'Xintai_East_v20.blend'),compress=True)
+b.ops.wm.save_as_mainfile(filepath=str(out_dir / 'Xintai_East_v25.blend'),compress=True)
 for ob in s.objects:
  if ob.type=='MESH' and studio not in ob.users_collection and not ob.name.startswith('00_'):ob.select_set(True)
 for mesh in b.data.meshes:
  if mesh.users: assert not mesh.validate(),mesh.name
 print('GLB start',flush=True)
-b.ops.export_scene.gltf(filepath=str(out_dir / 'Xintai_East_v20.glb'),use_selection=True,export_format='GLB',export_materials='EXPORT',export_yup=True,export_cameras=False,export_lights=False,export_animations=False)
+b.ops.export_scene.gltf(filepath=str(out_dir / 'Xintai_East_v25.glb'),use_selection=True,export_format='GLB',export_materials='EXPORT',export_yup=True,export_cameras=False,export_lights=False,export_animations=False)
 print('GLB saved')
 
 

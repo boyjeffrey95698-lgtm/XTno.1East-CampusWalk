@@ -15,6 +15,8 @@ for phrase,face in [('学生公寓1','B04'),('学生公寓2','B05'),('科研楼'
     letters=sorted([o for o in s.objects if o.name.startswith(face) and (' '+phrase+' ') in o.name],key=lambda o:o.name)
     if phrase=='严细实恒':
         letters=sorted([o for o in s.objects if o.name.startswith('B02 西廊横额')], key=lambda o:-o.matrix_world.translation.y)
+    if phrase=='科研楼':
+        assert all(abs(o.rotation_euler.z)<.01 and 81.85<o.matrix_world.translation.x<85.5 and 90.7<o.matrix_world.translation.y<90.89 for o in letters)
     assert len(letters)==len(phrase),phrase
     assert all(o.parent.name.startswith(face) and o.name.endswith(c) for o,c in zip(letters,phrase))
     axis=1 if phrase=='严细实恒' else 2
@@ -141,7 +143,7 @@ assert all(20<o.dimensions.y<28 and 9.15<o.dimensions.x<15 for o in bad)
 ts=[o for o in s.objects if o.name.startswith('G_乔木') and 169<o.location.x<180 and 9<o.location.y<76]
 assert len(ts)==6 and all(abs(o.location.z-2.182)<.01 for o in ts)
 surface(184,73.18,7,5.376)
-print('V20 ten drops, concrete/asphalt, wall ramp, six courts, six trees and blue hut verified')
+print('V25 ten drops, concrete/asphalt, wall ramp, six courts, six trees and blue hut verified')
 
 # Cast against the landscaping meshes to avoid the canopies over the beds.
 plaza=next(o for o in s.objects if o.name.startswith('R02 '))
@@ -160,7 +162,7 @@ for y in range(11,75):
  for x in (170,173,177.8):
   assert ground(soil,x,y)=='sandSoil'
 for x in (180.1,187.9):surface(x,73.18,7,5.376)
-print('V20 landscaped stair edges, continuous sandy soil, long roof and enlarged pitches verified')
+print('V25 landscaped stair edges, continuous sandy soil, long roof and enlarged pitches verified')
 
 assert not any(o.name.startswith('S08 卫生间标识') for o in s.objects)
 for face in (-1,1):
@@ -224,18 +226,19 @@ for x in (71.97,72.03,75.99,79.97,80.03):
  for y in (-3.21,-2.11,1.1,6.99):surface(x,y,.4,.084)
 for y in (48.15,116.55):
  assert material_at(-61.3,y)=='slate'
-print('V20 clear roads, gate, office junction, verges and relocated lights checked')
+print('V25 clear roads, gate, office junction, verges and relocated lights checked')
 
 for side in (-1,1):
  for y in (83.02,87.9):
-  for direction in (-1,1):
-   hit,p,_,_,obj,_=s.ray_cast(deps,Vector((side*(60.74+direction*1.3),y,1.67)),Vector((-side*direction,0,0)),distance=1.4)
-   assert hit and abs(abs(p.x)-(60.74+direction*.27))<.001,(side,y,p)
- for x in (56.1,58.3,59.95):
+  for column in (55.86,60.74):
+   for direction in (-1,1):
+    hit,p,_,_,obj,_=s.ray_cast(deps,Vector((side*(column+direction*1.3),y,1.67)),Vector((-side*direction,0,0)),distance=1.4)
+    assert hit and abs(abs(p.x)-(column+direction*.27))<.001,(side,y,p)
+ for x in (56.6,58.3,59.95):
   for z in (.21,1.68,2.35):
    assert not s.ray_cast(deps,Vector((side*x,80.58,z)),Vector((0,1,0)),distance=9.76)[0],(x,z)
 for i in range(1,27):
  y=9+67*i/27
  hit,p,_,_,obj,_=s.ray_cast(deps,Vector((168.99,y,5.3)),Vector((0,0,-1)),distance=1.)
  assert hit and obj.name.startswith('S09') and abs(p.z-2.182-2.70)<.001,(y,p)
-print('4 square piers, clear cross passages, 2.70 m above badminton court soil verified')
+print('8 square piers, clear cross passages, 2.70 m above badminton court soil verified')

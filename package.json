@@ -2,7 +2,7 @@
   "name": "xintai-campus-walk",
   "version": "20.0.0",
   "private": true,
-  "description": "新泰一中东校区三维漫游",
+  "description": "新泰一中东校 Campus Walk 三维漫游",
   "scripts": {
     "test": "node source/check_routes.cjs && node source/check_flight.mjs && node source/check_flag.mjs",
     "bake": "node source/bake.mjs",

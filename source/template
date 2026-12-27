@@ -1,4 +1,4 @@
-<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><title>新泰一中 · 东校区漫游 V20</title>
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><title>新泰一中东校 Campus Walk V20</title>
 <style>
 :root{--ink:#112544;--mint:#ffe09e;--glass:#10213bd9;--line:#ffffff3b;--gap:clamp(12px,2.2vmin,26px);--vw:100vw;--vh:100dvh}
 *{box-sizing:border-box;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
@@ -145,7 +145,7 @@ h2{margin:0 0 17px;font-size:20px;letter-spacing:1px}
 <header>
 <button class="hud" id="home" title="打开校园地图 · M" aria-label="校园地图">
 <canvas id="mini" aria-hidden="true"></canvas><span class="north">N</span><span class="expand">⤢</span></button>
-<div id="identity"><small>新泰一中　/　东校区</small><strong id="location">校门内路</strong></div>
+<div id="identity"><small>新泰一中东校 · Campus Walk</small><strong id="location">校门内路</strong></div>
 <div id="bearingBox" class="hud"><svg id="needle" viewBox="0 0 24 24"><path fill="#ffe09e" stroke="none" d="M12 1 6 12h12z"/><path fill="#ffffff80" stroke="none" d="M6 13h12l-6 10z"/></svg><span id="bearing">北  000°</span><span id="pace">步行</span></div>
 <div id="top"><button id="audioToggle" data-i="mute" aria-pressed="false" title="开启声音 · U"></button><button class="hud" id="night" data-i="moon" aria-pressed="false" title="切换至黑夜 · N"></button><div class="hud" id="weather"><button class="active" data-i="sun" title="晴天 · 1"></button><button data-i="rain" title="雨天 · 2"></button><button data-i="snow" title="雪天 · 3"></button></div></div></header>
 <footer><div id="stick"><i></i></div>
@@ -167,7 +167,7 @@ h2{margin:0 0 17px;font-size:20px;letter-spacing:1px}
 </section>
 <section id="atlas" hidden role="dialog" aria-modal="true" aria-label="校园地图">
  <article>
- <div class="atlasTitle"><h2>校园地图</h2><span>新泰一中 · 东校区</span><button id="exitMap" aria-label="关闭地图">×</button></div>
+ <div class="atlasTitle"><h2>校园地图</h2><span>新泰一中东校 · Campus Walk</span><button id="exitMap" aria-label="关闭地图">×</button></div>
  <div class="atlasBody">
  <div id="paper"><canvas id="campus" aria-label="北向校园地图，点击选择传送位置"></canvas>
  <span class="north">N</span>
@@ -178,7 +178,7 @@ h2{margin:0 0 17px;font-size:20px;letter-spacing:1px}
  <div class="atlasFoot"><span id="pinTitle" role="status">点击地图选点，或选择地点</span><button id="go" disabled>传送到这里</button></div>
  </article>
 </section>
-<div id="wait"><b>新泰一中</b><div>东校区漫游</div><small id="info">正在载入校园…</small></div>
+<div id="wait"><b>新泰一中东校</b><div>Campus Walk</div><small id="info">正在载入校园…</small></div>
 <script>/*LICENSE*/
 JS_CODE
 </script></body></html>

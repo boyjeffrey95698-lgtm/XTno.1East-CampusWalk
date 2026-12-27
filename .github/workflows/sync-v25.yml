@@ -21,16 +21,8 @@ jobs:
           set -euo pipefail
           rm -rf source preview
           rm -f Xintai_Walk.html Xintai_East_v20.blend Xintai_East_v20.glb Student.glb Xintai_East_v25.blend Xintai_East_v25.glb package.json THREE-LICENSE.txt
-          curl -fsSL --retry 3 -o /tmp/source.zip "https://aka.doubaocdn.com/s/ZqnuhCjmdl"
-          curl -fsSL --retry 3 -o /tmp/preview.zip "https://aka.doubaocdn.com/s/jGQVJFvylU"
-          curl -fsSL --retry 3 -o Xintai_Walk.html "https://aka.doubaocdn.com/s/fXGm2VjSTk"
-          curl -fsSL --retry 3 -o Xintai_East_v25.blend "https://aka.doubaocdn.com/s/KVyWlY28U6"
-          curl -fsSL --retry 3 -o Xintai_East_v25.glb "https://aka.doubaocdn.com/s/cnQO2QZcT7"
-          curl -fsSL --retry 3 -o Student.glb "https://aka.doubaocdn.com/s/evIVf7hUnG"
-          curl -fsSL --retry 3 -o package.json "https://aka.doubaocdn.com/s/bfs8LfDURv"
-          curl -fsSL --retry 3 -o THREE-LICENSE.txt "https://aka.doubaocdn.com/s/yG5cD4sCcb"
-          unzip -q /tmp/source.zip -d .
-          unzip -q /tmp/preview.zip -d .
+          curl -fL --retry 3 --connect-timeout 20 --max-time 300 -H "Accept: application/octet-stream" -o /tmp/v25-full.zip "https://github.com/boyjeffrey95698-lgtm/XTno.1East-CampusWalk/releases/download/v25-temp-asset/v25-full.zip"
+          unzip -q /tmp/v25-full.zip -d .
           du -sh source preview Xintai_Walk.html Xintai_East_v25.blend Xintai_East_v25.glb Student.glb
 
       - name: Commit changes

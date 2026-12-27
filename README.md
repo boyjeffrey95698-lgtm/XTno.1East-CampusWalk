@@ -6,7 +6,7 @@
 
 ## 开始漫游
 
-**[下载 V20 离线网页版](https://github.com/boyjeffrey95698-lgtm/xintai-campus-walk/raw/refs/heads/main/Xintai_Walk.html)**
+**[下载 V20 离线网页版](https://github.com/boyjeffrey95698-lgtm/XINTAIYIZHONGdongxiao-campus-walk/raw/refs/heads/main/Xintai_Walk.html)**
 
 电脑上保存后用支持 WebGL 2 的 Chrome 或 Edge 打开。网页已内嵌场景资源，只需下载这一个文件。首次加载时请稍等。
 

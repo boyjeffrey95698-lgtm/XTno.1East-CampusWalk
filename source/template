@@ -1,4 +1,4 @@
-<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><title>新泰一中 · 东校区漫游 V25</title>
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><title>新泰一中西区（东校）漫游 · V__MAJOR__</title>
 <style>
 :root{--ink:#112544;--mint:#ffe09e;--glass:#10213bd9;--line:#ffffff3b;--gap:clamp(12px,2.2vmin,26px);--vw:100vw;--vh:100dvh}
 *{box-sizing:border-box;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
@@ -150,10 +150,12 @@ html,body{position:fixed;inset:0;width:100%;height:100%;overflow:clip}
 #wait.ready{cursor:pointer;background:linear-gradient(0deg,#031021ee,transparent 38%),linear-gradient(90deg,#041326eb,#06193491 32%,#08182c12 73%)}
 #welcome{margin:0 0 3vmin max(7%,env(safe-area-inset-left));text-shadow:0 2px 14px #04193147}
 .edition,#prompt{display:flex;align-items:center;color:var(--mint)}
-.edition{font:600 clamp(10px,1.5vmin,15px) system-ui;letter-spacing:.22em}
+.edition{font:600 clamp(11px,1.95vmin,17px)/1.4 system-ui;letter-spacing:.045em;white-space:nowrap}
 .edition:before{content:"";height:2px;width:4.6vmin;margin-right:14px;background:currentColor}
-#wait h1{font:700 clamp(36px,10vmin,105px)/1.24 "STSong","Songti SC","SimSun",serif;letter-spacing:.09em;margin:2.5vmin 0 1.1vmin}
-.subtitle{font-size:clamp(16px,3.5vmin,35px);letter-spacing:.36em}
+#wait h1{font:700 clamp(30px,10vmin,105px)/1.22 "STSong","Songti SC","SimSun",serif;letter-spacing:.09em;margin:2.5vmin 0 1.1vmin;white-space:nowrap}
+#wait h1 span{display:block;margin-top:.28em;font-size:.52em;letter-spacing:.095em;font-weight:600}
+.release{letter-spacing:.065em;font:600 1em/1.35 system-ui;border:1px solid #ffe09e91;border-radius:5px;padding:.15em .62em;margin-left:1em;background:#08193152}
+@media(orientation:portrait){body:not(.rotated) #wait h1{font-size:8.5vw}}
 #prompt{margin-top:7vmin;gap:14px}
 #info{margin:0;color:#fff;font-weight:550;font-size:clamp(13px,2vmin,18px);letter-spacing:.15em}
 #prompt i{display:grid;place-items:center;width:clamp(32px,5.8vmin,54px);aspect-ratio:1;border:2px solid #ffffff40;border-top-color:var(--mint);border-radius:50%;animation:spin 1s linear infinite}
@@ -180,7 +182,7 @@ html,body{position:fixed;inset:0;width:100%;height:100%;overflow:clip}
 <header>
 <button class="hud" id="home" title="打开校园地图 · M" aria-label="校园地图">
 <canvas id="mini" aria-hidden="true"></canvas><span class="north">N</span><span class="expand">⤢</span></button>
-<div id="identity"><small>新泰一中　/　东校区</small><strong id="location">校门内路</strong></div>
+<div id="identity"><small>新泰一中西区（东校）</small><strong id="location">校门内路</strong></div>
 <div id="bearingBox" class="hud"><svg id="needle" viewBox="0 0 24 24"><path fill="#ffe09e" stroke="none" d="M12 1 6 12h12z"/><path fill="#ffffff80" stroke="none" d="M6 13h12l-6 10z"/></svg><span id="bearing">北  000°</span><span id="pace">步行</span></div>
 <div id="top"><button id="expandView" title="全屏" data-i="full" aria-pressed="false"></button><button id="audioToggle" data-i="mute" aria-pressed="false" title="开启声音 · U"></button><button class="hud" id="night" data-i="moon" aria-pressed="false" title="切换至黑夜 · N"></button><div class="hud" id="weather"><button class="active" data-i="sun" title="晴天 · 1"></button><button data-i="rain" title="雨天 · 2"></button><button data-i="snow" title="雪天 · 3"></button></div></div></header>
 <footer><div id="stick"><i></i></div>
@@ -202,7 +204,7 @@ html,body{position:fixed;inset:0;width:100%;height:100%;overflow:clip}
 </section>
 <section id="atlas" hidden role="dialog" aria-modal="true" aria-label="校园地图">
  <article>
- <div class="atlasTitle"><h2>校园地图</h2><span>新泰一中 · 东校区</span><button id="exitMap" aria-label="关闭地图">×</button></div>
+ <div class="atlasTitle"><h2>校园地图</h2><span>新泰一中西区（东校）</span><button id="exitMap" aria-label="关闭地图">×</button></div>
  <div class="atlasBody">
  <div id="paper"><canvas id="campus" aria-label="北向校园地图，点击选择传送位置"></canvas>
  <span class="north">N</span>
@@ -213,11 +215,11 @@ html,body{position:fixed;inset:0;width:100%;height:100%;overflow:clip}
  <div class="atlasFoot"><span id="pinTitle" role="status">点击地图选点，或选择地点</span><button id="go" disabled>传送到这里</button></div>
  </article>
 </section>
-<section id="wait" aria-label="东校区漫游启动页">
- <div id="welcome"><div class="edition">XINTAI · EAST CAMPUS</div>
- <h1>新泰一中</h1><div class="subtitle">东校区漫游</div>
+<section id="wait" aria-label="新泰一中西区（东校）漫游启动页">
+ <div id="welcome"><div class="edition" lang="en">Xintai No.1 Middle School <span class="release">V__MAJOR__</span></div>
+ <h1>新泰一中<span>西区（东校）漫游</span></h1>
  <div id="prompt"><i></i><span id="info" role="status">正在载入校园…</span></div></div>
- <div class="credits"><span>由 Quill 制作</span><span>全部文件免费开源于 GitHub 项目 <strong>XTno.1East-CampusWalk</strong></span><span>仅供学习交流使用，与学校无关</span></div>
+ <div class="credits"><span>项目已开源至 GitHub 项目 <strong>XTno.1East-CampusWalk</strong></span><span>仅供学习交流使用，与学校无关</span></div>
 </section></main>
 <script>/*LICENSE*/
 JS_CODE

@@ -18,12 +18,14 @@ assert code.count('MODEL_GZIP') == 1
 code = code.replace('MODEL_GZIP',base64.b64encode(gzip.compress(glb,compresslevel=5,mtime=0)).decode()).replace('</script>',r'<\/script>')
 license = (here.parent/'node_modules/three/LICENSE').read_text(encoding='utf-8')
 html = (here/'template').read_text(encoding='utf-8').replace('/*LICENSE*/','/*'+license+'*/').replace('JS_CODE',code)
+major=json.loads((here.parent/'package.json').read_text(encoding='utf8'))['version'].split('.')[0]
+html=html.replace('__MAJOR__',major)
 assets=[]
 for path in sorted((here/'textures').iterdir()):
     if path.suffix not in ('.webp','.bin'):continue
     assets.append('<script type="application/octet-stream" id="asset-'+path.stem+'">'+base64.b64encode(path.read_bytes()).decode()+'</script>')
 html=html.replace('<script>/*',''.join(assets)+'<script>/*',1)
 assert 'asset-terrain' in html and 'asset-road-diff' in html
-(root/'Xintai_Walk.html').write_text(html,encoding='utf-8',newline='\n')
+(root/'XTno.1East-CampusWalk.html').write_text(html,encoding='utf-8',newline='\n')
 print('Offline page ready')
 

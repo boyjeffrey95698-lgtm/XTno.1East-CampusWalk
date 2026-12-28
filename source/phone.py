@@ -36,7 +36,7 @@ if __name__=='__main__':
         if index:
             if not index.isdigit() or not 1<=int(index)<=len(addresses):raise SystemExit('序号无效')
             address=addresses[int(index)-1]
-    html = (Path(__file__).resolve().parents[1]/'Xintai_Walk.html').read_bytes()
+    html = (Path(__file__).resolve().parents[1]/'XTno.1East-CampusWalk.html').read_bytes()
     server,resource=viewer(address,html)
     with server:
         print('请在同一局域网的手机浏览器里输入以下临时地址')

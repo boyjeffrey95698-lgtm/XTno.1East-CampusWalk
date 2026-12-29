@@ -767,10 +767,27 @@ async function sounds(){
 }
 document.addEventListener('visibilitychange',updateMute)
 let audioTime=-1
+// Sample shelter above the player, independent of follow camera position and pitch.
+// Only architectural meshes enter flightGrid, so tree crowns never muffle rain.
+const overheadRay=new T.Ray(new V(),new V(0,1,0)),ceilingHit=new V()
+function listenerSheltered(){
+ const height=air?flyH:floorAt(x,y)+h+1.52
+ if(height<3.44&&underWing(x,y))return true
+ const faces=flightGrid.get(Math.floor(x/12)*1024+Math.floor(-y/12))
+ if(!faces)return false
+ overheadRay.origin.set(x,height,-y)
+ for(const [a,b,c] of faces){
+  if(max(a.y,b.y,c.y)<=height)continue
+  // Skip vertical walls and narrow architectural trim.
+  if(abs((b.x-a.x)*(c.z-a.z)-(b.z-a.z)*(c.x-a.x))<1.1)continue
+  if(overheadRay.intersectTriangle(a,b,c,false,ceilingHit))return true
+ }
+ return false
+}
 function ambience(r,s){
  if(!ac||muted||ac.currentTime-audioTime<.075)return
  audioTime=ac.currentTime
- const shelter=cam.position.y<3.44&&underWing(cam.position.x,-cam.position.z)
+ const shelter=listenerSheltered()
  windGain.gain.setTargetAtTime((.043+.013*sin(audioTime*.79)+.015*s)*(shelter?.42:1),audioTime,.17)
  rainGain.gain.setTargetAtTime((shelter?.036:.105)*r*(.93+.07*sin(audioTime*1.26)),audioTime,.13)
 }
@@ -778,7 +795,7 @@ function contact(side,run,landing,strength){
  const advance=landing?0:.29,px=x+advance*sin(turn),py=y+advance*cos(turn)
  footprintAt(px,py,turn,side)
  if(!ac||muted||document.hidden||ac.state!=='running')return
- const inside=underWing(px,py)
+ const inside=listenerSheltered()
  playStep(side,run,landing,strength,stepSurface(px,py),inside?0:wet.value,inside?0:packSnow.value,inside)
 }
 const wx=Array.from($('weather').children);
@@ -1219,7 +1236,7 @@ document.addEventListener('contextmenu',e=>{if(e.target.closest('header,footer,#
 block=[[-18.7,18.7,65,105.2],[-61.14,-17.05,61.25,64.13],[17.05,61.14,61.25,64.13],[-17.94,-13.2,60.22,66],[13.2,17.94,60.22,66],[-22.24,-11.74,115.73,116.86],[11.74,22.24,115.73,116.86],[94,146.5,68.02,80.4],[81.56,144.5,90.6,102.7],[135,144,79,92],[85.48,96,75.25,91],[86.77,96,74.22,75.26],[85.86,87,22.4,36.26],[86.54,101.5,22.15,38.32],[110.9,149.5,15.81,29.9],[110,115.2,14.96,17.8],[86.92,94.1,20.87,22.8],[91.2,150,65.41,68.65],[21.48,71,197.5,233],[83,151,195.8,233],[-56.25,10.22,200.04,255.78],
  [-62.31,-44.79,191.57,193.22],[-18.84,-16.27,191.65,192.71],
  [-62.36,-61.49,192.9,217.24],[-62.16,-55.93,216.49,217.24],
- [28,66,242,259],[167.48,192.46,122.62,237.38],[192.76,196.77,123.6,142.7],[192.76,196.77,143.4,163.02],[192.76,196.77,196.98,216.6],[192.76,196.77,217.3,236.4],[21.5,32.2,196.5,199],[59.7,70.5,196.45,199],[83.45,94,194.96,196.2],[70,71.39,201,211],[82.61,84,201,211],[79.72,84.24,9.32,18.72],[84.09,86.85,9.55,18.49],[197.1,202.24,135.92,138.52],[15,24.1,-4.7,1.45],[-24.1,-15,-4.7,1.45],[-6.39,15.2,-4.04,-3.02],[8.4,13.6,-10.8,-6.25],[-2.12,2.12,8.72,9.61],[-8,8,103,105.4]]
+ [28,66,242,259],[167.48,192.46,122.62,237.38],[192.76,196.77,123.6,142.7],[192.76,196.77,143.4,163.02],[192.76,196.77,196.98,216.6],[192.76,196.77,217.3,236.4],[21.5,32.2,196.5,199],[59.7,70.5,196.45,199],[83.45,94,194.96,196.2],[70,71.39,201,211],[82.61,84,201,211],[79.72,84.24,9.32,18.72],[84.09,86.85,9.55,18.49],[197.1,202.24,135.92,138.52],[15,24.1,-4.7,1.45],[-24.1,-15,-4.7,1.45],[-6.39,15.2,-4.04,-3.02],[8.4,13.6,-10.8,-6.25],[-2.70,2.70,8.72,9.61],[-8,8,103,105.4]]
 const archPosts=[];
 for(let i=0;i<=10;i++){
  const a=-.088+(pi/2+.176)*i/10
@@ -1545,7 +1562,7 @@ function tick(dt){
   abs(x)>18.7&&abs(x)<55.3&&abs(y-85.46)<8.8?(x>0?'东院':'西院'):
   x>84.32&&x<85.5&&y>=76.15&&y<90.4?'科研楼平台':
   x>=84.32&&x<86.88&&y>36.26&&y<76.15?'楼间小花园':
-  abs(x)<2.12&&y>13.4&&y<15.93?'显示屏背面':
+  abs(x)<2.70&&y>13.4&&y<15.93?'显示屏背面':
   x>169&&x<194&&y>=81.52&&y<104?'操场卫生间':
   abs(x-169)<5&&y>=107.39&&y<=116.55?'球场西门':
   abs(x)<6&&y>=-2.4&&y<10.44?'校门内路':

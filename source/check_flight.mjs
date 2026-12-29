@@ -3,15 +3,28 @@ import assert from 'node:assert/strict'
 import * as T from 'three'
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
 
-const file=fs.readFileSync(new URL('../Xintai_East_v25.glb',import.meta.url))
+const file=fs.readFileSync(new URL('../Xintai_East_v26.glb',import.meta.url))
 const {scene}=await new GLTFLoader().parseAsync(file.buffer.slice(file.byteOffset,file.byteOffset+file.length),'')
 const src=fs.readFileSync(new URL('game.js',import.meta.url),'utf8')
 const code=src.slice(src.indexOf('const flightGrid='),src.indexOf('function obtain('))
 const select=src.split('\n').find(l=>l.includes('indexShell(v)'))
-const {index,test}=Function('T',[
- 'const V=T.Vector3,{min,max,hypot}=Math,localFlight=true;let x,y,flyH;',
+const {index,test,listen}=Function('T',[
+ 'const V=T.Vector3,{min,max,hypot,abs,sin,cos}=Math,localFlight=true;let x,y,flyH;',
  code,
- 'return {index(obj,v){'+select+'},test(a,b,h,...delta){x=a;y=b;flyH=h;return flightStep(...delta)}}'
+ src.slice(src.indexOf('function underWing('),src.indexOf('// Invert the two diagonal')),
+ `const ac={currentTime:0,state:'running'}, muted=false, document={hidden:false},cam={position:new V()}
+ let air=false,h=0,turn=0,wind,rain,room
+ const gain=setTargetAtTime=>({gain:{setTargetAtTime}})
+ const windGain=gain(v=>wind=v),rainGain=gain(v=>rain=v),floorAt=()=>.14
+ const footprintAt=()=>{},stepSurface=()=>'paving',wet={value:1},packSnow={value:0}
+ function playStep(...args){room=args.at(-1)}`,
+ src.slice(src.indexOf('let audioTime='),src.indexOf('const wx=')),
+ 'return {index(obj,v){'+select+'},test(a,b,h,...delta){x=a;y=b;flyH=h;return flightStep(...delta)},',
+ `listen(a,b,camera,flight,heading=0){
+   x=a;y=b;turn=heading;cam.position.set(...camera);air=flight!=null;flyH=flight
+   audioTime=-1;ambience(1,0);contact(1,0,false,1)
+   return {wind,rain,room}
+ }}`
 ].join('\n'))(T)
 scene.updateMatrixWorld(true)
 scene.traverse(obj=>{
@@ -46,3 +59,17 @@ assert.equal(test(-59,219,6.92,0,20,0),1,'removed west annex')
 assert(test(-59,214,6.92,-5,0,0)<1,'west parapet')
 assert(test(83.6,86,10,0,7,0)<1,'north return')
 console.log('Dining hall and research wing collision OK')
+
+const open=[63.72,2.6,-85.46],inside=[58,2.6,-85.46]
+const outdoor=listen(63.72,85.46,open),sheltered=listen(58,85.46,inside)
+assert.equal(outdoor.room,false)
+assert.equal(sheltered.room,true)
+assert(sheltered.wind<outdoor.wind && sheltered.rain<outdoor.rain)
+assert.deepEqual(listen(58,85.46,open),sheltered)
+assert.deepEqual(listen(63.72,85.46,inside),outdoor)
+assert.deepEqual(listen(58,85.46,[58,8,-85.46]),sheltered)
+assert.deepEqual(listen(53,85.46,inside),outdoor)
+assert.deepEqual(listen(-28,196,open),sheltered)
+assert.deepEqual(listen(-28,196,open,9),outdoor)
+assert.deepEqual(listen(58,85.46,inside,32),outdoor)
+console.log('Player-based wind, rain and steps OK', {outdoor,sheltered})

@@ -5,7 +5,7 @@ import base64, gzip, subprocess, json, struct, tempfile
 here = Path(__file__).resolve().parent
 import os
 root = Path(os.environ.get('XINTAI_STAGE', here.parent))
-glb = (root/'Xintai_East_v25.glb').read_bytes()
+glb = (root/'Xintai_East_v26.glb').read_bytes()
 assert struct.unpack_from('<4sII',glb) == (b'glTF',2,len(glb))
 meta = json.loads(glb[20:20+struct.unpack_from('<I',glb,12)[0]])
 assert not any('uri' in a for k in ('images','buffers') for a in meta.get(k,[]))

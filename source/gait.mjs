@@ -2,7 +2,7 @@
 const {sin,cos,PI,atan2,acos,hypot,min,max,exp,floor}=Math, tau=2*PI
 const mix=(a,b,k)=>a+(b-a)*k
 export const legLength=.412,ankleHeight=.09
-export const stride=[1.34,2.32],cycle=[.96,.66]
+export const stride=[1.34,2.32],cycle=[.88,.605]
 export const pace=r=>mix(stride[0],stride[1],r)/mix(cycle[0],cycle[1],r)
 
 // Cyclic cubic curves, each key stores phase, value and tangent per cycle.

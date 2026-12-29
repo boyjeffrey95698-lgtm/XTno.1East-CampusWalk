@@ -96,9 +96,10 @@ for y in (21,67,90,106,108,111.85,116.5,117):
  assert (not hit if 107.39<=y<=116.55 else hit and obj.name.startswith('S09')),(y,obj)
 assert len([o for o in s.objects if o.name.startswith('F08 显示屏')])==1
 for direction in (-1,1):
- hit,p,_,face,obj,_=s.ray_cast(deps,Vector((0,9.16+direction,2.758)),Vector((0,-direction,0)),distance=1.25)
- assert hit
- assert obj.data.materials[obj.data.polygons[face].material_index].name==('displayWhite' if direction==1 else 'displayBlack')
+ for x in (-2.4,-2.28,0,2.28,2.4):
+  hit,p,_,face,obj,_=s.ray_cast(deps,Vector((x,9.16+direction,3.13)),Vector((0,-direction,0)),distance=1.25)
+  assert hit
+  assert obj.data.materials[obj.data.polygons[face].material_index].name==('displayWhite' if direction==1 or abs(x)>2.335 else 'displayBlack')
 assert not s.ray_cast(deps,Vector((-47,97,30)),Vector((0,0,-1)),distance=8.5)[0]
 print('West roof, one-sided display, garden walk, grass bank, WC and pedestrian opening verified')
 
@@ -143,7 +144,7 @@ assert all(20<o.dimensions.y<28 and 9.15<o.dimensions.x<15 for o in bad)
 ts=[o for o in s.objects if o.name.startswith('G_乔木') and 169<o.location.x<180 and 9<o.location.y<76]
 assert len(ts)==6 and all(abs(o.location.z-2.182)<.01 for o in ts)
 surface(184,73.18,7,5.376)
-print('V25 ten drops, concrete/asphalt, wall ramp, six courts, six trees and blue hut verified')
+print('V26 ten drops, concrete/asphalt, wall ramp, six courts, six trees and blue hut verified')
 
 # Cast against the landscaping meshes to avoid the canopies over the beds.
 plaza=next(o for o in s.objects if o.name.startswith('R02 '))
@@ -162,7 +163,7 @@ for y in range(11,75):
  for x in (170,173,177.8):
   assert ground(soil,x,y)=='sandSoil'
 for x in (180.1,187.9):surface(x,73.18,7,5.376)
-print('V25 landscaped stair edges, continuous sandy soil, long roof and enlarged pitches verified')
+print('V26 landscaped stair edges, continuous sandy soil, long roof and enlarged pitches verified')
 
 assert not any(o.name.startswith('S08 卫生间标识') for o in s.objects)
 for face in (-1,1):
@@ -226,7 +227,7 @@ for x in (71.97,72.03,75.99,79.97,80.03):
  for y in (-3.21,-2.11,1.1,6.99):surface(x,y,.4,.084)
 for y in (48.15,116.55):
  assert material_at(-61.3,y)=='slate'
-print('V25 clear roads, gate, office junction, verges and relocated lights checked')
+print('V26 clear roads, gate, office junction, verges and relocated lights checked')
 
 for side in (-1,1):
  for y in (83.02,87.9):

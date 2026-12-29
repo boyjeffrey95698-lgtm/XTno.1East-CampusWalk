@@ -30,14 +30,18 @@ def southSquare():
  for d in (-1,1):
   for i in range(7):
    B(d*5.85,10.65+i*.42,.968-.146*i,.09,.42,.024,'sill')
+ o.finish()
  # Single LED face towards the south guardhouse. The rear is white enamel.
+ o=Model('F08 门卫电子屏箱体',sign);B=o.box
  mat('displayWhite','f9faf8')
- for x in (-.91,.91):
-  B(x,9.16,1.1,.19,.23,.72,'steel')
-  B(x,9.16,1.11,.36,.37,.075,'displayWhite')
- B(0,9.16,1.73,3.76,.27,1.24,'displayWhite')
- B(0,9.017,1.815,3.59,.035,1.07,'displayBlack')
- txt('F08 显示屏 我们一起上大学','我们一起上大学',0,8.978,2.35,3.21,.426,'led')
+ width,height,bottom,rim=4.92,1.66,1.75,.125
+ for x in (-1.08,1.08):
+  B(x,9.16,1.114,.44,.43,.078,'displayWhite')
+  B(x,9.16,1.192,.28,.26,bottom-1.192,'steel')
+  B(x,9.16,bottom-.075,.42,.31,.075,'steel')
+ B(0,9.16,bottom,width,.27,height,'displayWhite')
+ B(0,9.017,bottom+rim,width-2*rim,.035,height-2*rim,'displayBlack')
+ txt('F08 显示屏 我们一起上大学','我们一起上大学',0,8.978,bottom+height/2,4.06,.535,'led')
  o.finish()
  # Static export. The browser fits an animated fabric with printed stars
  # to the bounds of the cloth mesh, anchored at the pole.

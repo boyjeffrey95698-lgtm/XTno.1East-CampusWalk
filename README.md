@@ -1,12 +1,12 @@
 # 新泰一中西区（东校）Campus Walk
 
-在浏览器里从校门出发，走过红旗广场，穿过教学楼的两座内院，或切换第一人称、第三人称和航拍视角俯瞰校园。V25 新增可操控的学生角色、行走与奔跑动作和脚步声；支持电脑和手机，可切换昼夜、晴天、雨天和雪天。
+在浏览器里从校门出发，走过红旗广场，穿过教学楼的两座内院，或切换第一人称、第三人称和航拍视角俯瞰校园。V25 新增可操控的学生角色、行走与奔跑动作和脚步声；V26 升级校门门卫电子屏箱体与碰撞边界，并更新三维模型、离线网页和预览图。支持电脑和手机，可切换昼夜、晴天、雨天和雪天。
 
 ## 项目简介
 
 「新泰一中西区（东校）Campus Walk」是一个在浏览器中直接运行的 3D 校园虚拟漫游项目，使用 Three.js 与 Blender 制作。场景根据校园公开照片和个人记忆近似还原，包含南门广场、主教学楼、科研楼、办公楼、林荫广场、环形花园、学生餐厅、宿舍区、篮球场和大操场等区域。你可以在电脑或手机上自由行走、奔跑、跳跃，切换第一人称、第三人称与航拍视角，也可以通过校园地图快速传送到各个地点。场景支持昼夜切换和晴天、雨天、雪天效果，V25 还加入了可操控的学生角色、行走与奔跑动作、脚步声以及多个取景机位。
 
-![第三人称校园漫游](preview/third.png)
+![校门电子屏](preview/screen.png)
 
 ## 功能亮点
 
@@ -18,6 +18,12 @@
 - 单文件离线网页，打开即可体验
 - 使用 Three.js 渲染、Blender 建模
 
+## V26 更新内容
+
+- 升级校门门卫电子屏箱体，加宽加高屏体并优化边框与双立柱支架
+- 屏体背面改为白色搪瓷，同步调整电子屏碰撞范围
+- 更新 V26 版校园三维模型、离线网页和预览截图
+
 ## V25 更新内容
 
 - 新增可操控的学生角色与第三人称跟随视角
@@ -27,17 +33,17 @@
 
 ## 开始漫游
 
-**[下载 V25 离线网页版](https://github.com/boyjeffrey95698-lgtm/XTno.1East-CampusWalk/raw/refs/heads/main/XTno.1East-CampusWalk.html)**
+**[下载 V26 离线网页版](https://github.com/boyjeffrey95698-lgtm/XTno.1East-CampusWalk/raw/refs/heads/main/XTno.1East-CampusWalk.html)**
 
 电脑上保存后用支持 WebGL 2 的 Chrome 或 Edge 打开。网页已内嵌场景资源，只需下载这一个文件。首次加载时请稍等。
 
 手机建议横屏，用左侧摇杆移动，滑动画面转向，点左上角地图选择传送位置。若手机无法直接打开本地网页，可下载整个项目，在同一局域网的电脑上运行 `python source/phone.py`，用手机浏览器打开终端显示的地址。
 
-| 行走 | 奔跑 |
+| 启动页 | 手机端 |
 | --- | --- |
-| ![行走](preview/walk.png) | ![奔跑](preview/run.png) |
-| **学生角色** | **科研楼铭文** |
-| ![学生角色](preview/student.png) | ![科研楼铭文](preview/inscription.png) |
+| ![启动页](preview/start.png) | ![手机端](preview/touch.png) |
+| **校门广场** | **电子屏背面** |
+| ![校门广场](preview/spawn.png) | ![电子屏背面](preview/back.png) |
 
 ## 电脑操作
 
@@ -53,7 +59,7 @@
 
 ## 模型和开发
 
-- `Xintai_East_v25.blend` 为可编辑的 Blender 场景，`Xintai_East_v25.glb` 为导出的三维模型，`Student.glb` 为学生角色模型。
+- `Xintai_East_v26.blend` 为可编辑的 Blender 场景，`Xintai_East_v26.glb` 为导出的三维模型，`Student.glb` 为学生角色模型。
 - `source/` 包含场景生成脚本、漫游控制、学生角色动作、脚步声、天气效果和纹理。
 - 安装 Node.js、npm 和 Python 3，在项目根目录运行 `npm install`，再运行 `npm test` 检查路线、飞行、国旗动画、地面与步态。
 - 修改 GLB 后运行 `npm run bake` 更新烘焙数据。运行 `npm run build` 重新生成离线网页。

@@ -219,7 +219,7 @@ html,body{position:fixed;inset:0;width:100%;height:100%;overflow:clip}
  <div id="welcome"><div class="edition" lang="en">Xintai No.1 Middle School <span class="release">V__MAJOR__</span></div>
  <h1>新泰一中<span>西区（东校）漫游</span></h1>
  <div id="prompt"><i></i><span id="info" role="status">正在载入校园…</span></div></div>
- <div class="credits"><span>项目已开源至 GitHub 项目 <strong>XTno.1East-CampusWalk</strong></span><span>仅供学习交流使用，与学校无关</span></div>
+ <div class="credits"><span>作者 <strong>@Quill</strong></span><span>项目已开源至 GitHub 项目 <strong>XTno.1East-CampusWalk</strong></span><span>仅供学习交流使用，与学校无关</span></div>
 </section></main>
 <script>/*LICENSE*/
 JS_CODE

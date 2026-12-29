@@ -197,10 +197,13 @@ def label(name,words,x,y,z,w,height,colour='red'):
   data.resolution_u=3;data.extrude=0;data.offset=.003
  if name.startswith('S03 看台'):
   data.resolution_u=5;data.extrude=.068
+ if colour=='led':data.extrude=0
  data.materials.append(mats[colour]);ob=b.data.objects.new(name,data);sign.objects.link(ob);ob.location=(x,y,z);ob.rotation_euler.x=pi/2
  b.context.view_layer.update()
  ob.scale.x=w/ob.dimensions.x;ob.scale.y=height/ob.dimensions.y
- if name.startswith(('B01 ','B03 西墙','B03 南门','B02 西墙','B02 西廊','B04 公寓','B05 公寓','S03 看台')):
+ if colour=='led':
+  ob.location.x-=(min(p[0] for p in ob.bound_box)+max(p[0] for p in ob.bound_box))*.5*ob.scale.x
+ if colour=='led' or name.startswith(('B01 ','B03 西墙','B03 南门','B02 西墙','B02 西廊','B04 公寓','B05 公寓','S03 看台')):
   # Centre the visible strokes rather than the font's em square.
   mid=(min(p[1] for p in ob.bound_box)+max(p[1] for p in ob.bound_box))*.5
   ob.location.z-=mid*ob.scale.y
@@ -357,13 +360,13 @@ for curve in list(b.data.curves):
  if curve.users == 0: b.data.curves.remove(curve)
 for font in list(b.data.fonts):
  if font.filepath and font.filepath != '<builtin>': b.data.fonts.remove(font)
-b.ops.wm.save_as_mainfile(filepath=str(out_dir / 'Xintai_East_v25.blend'),compress=True)
+b.ops.wm.save_as_mainfile(filepath=str(out_dir / 'Xintai_East_v26.blend'),compress=True)
 for ob in s.objects:
  if ob.type=='MESH' and studio not in ob.users_collection and not ob.name.startswith('00_'):ob.select_set(True)
 for mesh in b.data.meshes:
  if mesh.users: assert not mesh.validate(),mesh.name
 print('GLB start',flush=True)
-b.ops.export_scene.gltf(filepath=str(out_dir / 'Xintai_East_v25.glb'),use_selection=True,export_format='GLB',export_materials='EXPORT',export_yup=True,export_cameras=False,export_lights=False,export_animations=False)
+b.ops.export_scene.gltf(filepath=str(out_dir / 'Xintai_East_v26.glb'),use_selection=True,export_format='GLB',export_materials='EXPORT',export_yup=True,export_cameras=False,export_lights=False,export_animations=False)
 print('GLB saved')
 
 

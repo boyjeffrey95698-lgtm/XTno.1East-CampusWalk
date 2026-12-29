@@ -37,7 +37,8 @@ for(const fps of [15,30,60,120]){
   const speed=m.speed(dt,i>=4*fps)
   m.advance(dt,speed*dt,0,i*dt,true,hit)
  }
- assert(hits.length===20||hits.length===21)
+ const expected=8/cycle[0]+8/cycle[1]
+ assert(Math.abs(hits.length-expected)<1)
  assert(hits.every(([d],i)=>!i||d===-hits[i-1][0]))
  const before=hits.length
  for(let i=0;i<fps;i++)m.advance(dt,0,0,i*dt,true,hit)

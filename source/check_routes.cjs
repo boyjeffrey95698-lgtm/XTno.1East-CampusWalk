@@ -1,13 +1,17 @@
 const fs=require('fs'),path=require('path'),assert=require('assert');
 const base=process.argv[2]||path.resolve(__dirname,'..');
 const code=fs.readFileSync(path.join(base,'source/game.js'),'utf8')
-const glb=fs.readFileSync(path.join(base,'Xintai_East_v25.glb'))
+const glb=fs.readFileSync(path.join(base,'Xintai_East_v26.glb'))
 const world=JSON.parse(glb.subarray(20,20+glb.readUInt32LE(12)).toString())
 const trees=world.nodes.filter(n=>n.name?.startsWith('G_乔木')).map(n=>[n.translation[0],-n.translation[2]])
 assert(trees.length>200)
 const [free,grade,floor]=Function('treeLoc','const {hypot,abs,cos,sin,min,max,PI:pi}=Math,clamp=(x,a,b)=>min(b,max(a,x));let '+code.slice(code.indexOf('block=[['),code.indexOf('function canStep'))+'; return [free,underWing,floorAt]')(trees)
 for(const [x,y,dx,dy] of [[84.91,83.67,0,-28.62],[85.45,37.78,0,17.27],[85.45,55.05,78,0],[85.45,55.05,0,17],[85.45,37.78,0,-19],[76,83.67,9.42,0]]){
  for(let i=0;i<=1000;i++)assert(free(x+dx*i/1000,y+dy*i/1000),'blocked '+[x,y,dx,dy,i])
+}
+for(const side of [-1,1]){
+ assert(!free(side*2.44,9.16),'LED edge')
+ for(let i=0;i<=80;i++)assert(free(side*2.85,7+i/10),'gate stair access')
 }
 for(const [x,y] of [[86,95],[87,29],[105,22],[119,19],[105,69]]) assert(!free(x,y))
 console.log('Entrance, paths, steps, hedge and facade collision OK with',trees.length,'trees')

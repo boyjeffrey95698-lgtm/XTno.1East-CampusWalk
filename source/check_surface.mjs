@@ -1,7 +1,7 @@
 import fs from 'node:fs'
 import * as T from 'three'
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js'
-const file=fs.readFileSync(new URL('../Xintai_East_v25.glb',import.meta.url))
+const file=fs.readFileSync(new URL('../Xintai_East_v26.glb',import.meta.url))
 const {scene}=await new GLTFLoader().parseAsync(file.buffer.slice(file.byteOffset,file.byteOffset+file.length),'')
 scene.updateMatrixWorld(true)
 const code=fs.readFileSync(new URL('./game.js',import.meta.url),'utf8')

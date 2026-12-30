@@ -27,21 +27,21 @@ def court_detail(o):
    B(85.42,y+1.14*d,.32,1.95,.16,.18,'rose')
  for j in range(4):cycad(o,85.39,16.66+1.29*j,.92)
  for j in range(4):cycad(o,87.6+1.29*j,10.54,.9)
- B(82.08,14.03,.14,3.9,8.82,.42,'hedge')
+ B(82.08,16.74,.14,3.9,14.24,.42,'hedge')
  for j in range(8):
   x=80.28+j*.498
-  B(x,20.92,.14,.501,3.6,.016+.084*j,'grey')
-  B(x-.206,20.92,.16+.084*j,.055,3.62,.023,'sill')
- B(85.45,20.92,.13,3.13,3.68,.623,'terrace')
+  B(x,25.92,.14,.501,3.6,.016+.084*j,'grey')
+  B(x-.206,25.92,.16+.084*j,.055,3.62,.023,'sill')
+ B(85.45,25.92,.13,3.13,3.68,.623,'terrace')
  for j in range(8):
-  B(87.29+.53*j,20.93,.14,.533,3.69,.61-.078*j,'terrace')
+  B(87.29+.53*j,25.93,.14,.533,3.69,.61-.078*j,'terrace')
  # One continuous ribbon, squared off at both paving joints. The east end
  # lines up with the gap south of the first tree on the north-south drive.
  def path_edge(i,side):
   t=i/96
   blend=max(0,min(1,(t-.82)/.18))
   blend=blend*blend*(3-2*blend)
-  y=(12.05+.87*sin(3*pi*t)*sin(pi*t))*(1-blend)+10.34*blend
+  y=(14.89+1.46*sin(3*pi*t)*sin(pi*t))*(1-blend)+15.3*blend
   z=.192-.022*max(0,1-t*18,(t-1)*18+1)
   return (119.16+34.425*t,y+.78*side,z)
  for i in range(96):
@@ -51,6 +51,26 @@ def court_detail(o):
   for a,b_ in [(l,ll),(rright,r)]:
    o.add([a,b_,(*b_[:2],.124),(*a[:2],.124)],[(3,2,1,0)],'terrace')
 
+ # Two small paved clearings, stone tables and stools beside the path.
+ for x,y,d in [(131.6,17.14,1),(144.1,13.45,-1)]:
+  o.cyl(x,y,.162,2.12,.021,'grey',36)
+  o.cyl(x,y,.183,2.04,.004,'bluestone',36)
+  o.cyl(x,y,.187,.19,.62,'granite',12)
+  o.cyl(x,y,.807,.63,.104,'sill',24)
+  for j in range(3):
+   u=x+1.28*cos(j*pi/2);v=y+d*1.28*sin(j*pi/2)
+   o.cyl(u,v,.187,.19,.345,'grey',10)
+   o.cyl(u,v,.532,.288,.094,'sill',16)
+ o.box(136.35,9.615,.011,34.35,.15,.184,'sill')
+ # Leave through circulation along the paving and the access to each table.
+ for x,y in [(121.35,10.86),(125.53,11.18),(129.82,10.76),(134.14,11.31),(138.39,10.72),(143,10.74),(148.72,11.13),(151.9,10.69),(125.5,17.86),(138.55,17.62),(150.78,18.98)]:
+  tree(x,y,.76)
+  t=green.objects[-1];t.location.z=.162;t.scale=(.54,.54,.62+.075*sin(x) if y<12 else .84)
+  o.cyl(x,y,.163,.57,.017,'mulch',12)
+ for i in range(29):
+  bush(o,119.95+1.15*i,10.24+.11*sin(i),.163,.69,.49+.13*sin(i*2.61),'boxwood' if i%4 else 'olive')
+ for y in (10.8,12.4,14,15.6,17.2,18.8,20.4,22):
+  bush(o,82.11,y,.55,1.08,.53,'boxwood')
 def topiary(o,x,y,h,r):
  o.cyl(x,y,.16,.06,h*.62,'grain',9)
  for j in range(5):

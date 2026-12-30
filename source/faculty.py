@@ -241,7 +241,7 @@ def office():
  o.finish()
  # Leave room behind the office for the second lawn.
  for part in [*arch.objects,*sign.objects]:
-  if part.name.startswith('B03'):part.location.y-=2.2
+  if part.name.startswith('B03'):part.location.y+=2.8
 
 research()
 office()

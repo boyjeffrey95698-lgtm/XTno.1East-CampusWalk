@@ -3,9 +3,13 @@ import * as T from 'three'
 let lawnGrid
 export let shoeSamples
 export function stepSurface(x,y){
- const i=Math.floor(80*5+x*5)+2048*Math.floor((320-y)*5)
+ const i=Math.floor(80*5+x*5)+2176*Math.floor((320-y)*5)
+ const sx=26.2-Math.abs(x-249),sy=123.82-y
+ if(sx>1.14&&sy>=0&&sy<sx*.698&&Math.hypot(sx,sy)<24.25)return 'grass'
+ if(x>338.65&&x<345&&y>0&&Math.abs(y-96)>2.5&&Math.abs(y-240)>3.5)return 'grass'
+ if(x>312&&x<318&&y>8&&y<274&&Math.abs(y-96)>2.5)return 'grass'
  if(lawnGrid?.[3*i+2] || (x>215&&x<284&&y>126&&y<234))return 'grass'
- if(x>169&&x<302&&((y>9&&y<76)||(y>87&&y<270&&x>197)))return 'track'
+ if(x>169&&x<303.8&&((x<302&&y>9&&y<76)||(y>87&&y<270&&x>197)))return 'track'
  return 'paving'
 }
 export const sets={},exposure={value:null},front={value:null},rear={value:null}
@@ -21,7 +25,7 @@ export async function loadSurfaces(small){
  const grid=new Uint8Array(await new Response(stream).arrayBuffer())
  const red=new Uint8Array(grid.length/3)
  for(let i=0;i<red.length;i++)red[i]=grid[i*3]
- const tex=new T.DataTexture(red,2048,2048,T.RedFormat)
+ const tex=new T.DataTexture(red,2176,2176,T.RedFormat)
  tex.magFilter=T.LinearFilter;tex.minFilter=T.LinearMipMapLinearFilter
  tex.generateMipmaps=true;tex.needsUpdate=true;exposure.value=tex
  lawnGrid=grid
@@ -67,7 +71,7 @@ export function meadow(scene,small,clock,packSnow,night,wet){
  let capacity=0
  for(let j=0;j<data.length;j+=3){
   if(!data[j+2]||rand()>(small?.065:.24))continue
-  const x=(j/3%2048+rand())*.2-80,z=(Math.floor(j/6144)+rand())*.2-320
+  const x=(j/3%2176+rand())*.2-80,z=(Math.floor(j/6528)+rand())*.2-320
   if(x>195&&z< -90)continue
   const key=Math.floor(x/span)*128+Math.floor(z/span)
   let cell=cells.get(key)

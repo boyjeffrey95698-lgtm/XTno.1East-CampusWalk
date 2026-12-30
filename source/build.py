@@ -10,7 +10,7 @@ b.ops.wm.read_factory_settings(use_empty=True)
 s=b.context.scene
 s.unit_settings.system='METRIC'
 s.unit_settings.length_unit='METERS'
-s.name='新泰一中 · 东校区  |  v1.3  航拍校准'
+s.name='新泰一中 · 东校区  |  V28  南门与东路绿化'
 random.seed(789)
 rr=random.uniform
 def col(name,parent=None):
@@ -31,7 +31,7 @@ def mat(k,hexcode,rough=.78):
  nd=m.node_tree.nodes.get('Principled BSDF')
  nd.inputs['Base Color'].default_value=q;nd.inputs['Roughness'].default_value=rough
  mats[k]=m
-for k,h in [('white','fcf8ed'),('stone','ded9cb'),('grey','c2c6c4'),('trim','f6eedc'),('roof','464454'),('slate','698394'),('road','454956'),('walk','d5d2c5'),('pave','ece4d6'),('sand','dbc7ac'),('glass','22303c'),('aqua','6599a8'),('ink','294552'),('lawn','809d53'),('park','687f37'),('grass','629772'),('grass2','6da07a'),('sage','b7ce96'),('jade','508666'),('leaf','73a26d'),('lime','91b56b'),('pine','3f7364'),('gold','dfb266'),('red','b21425'),('bark','786350'),('tartan','c6614f'),('lane','f5d9b6'),('court','528a96'),('clay','e88e69'),('blue','497ea6'),('base','f9f4e6'),('bg','d1dbdc')]:mat(k,h,.38 if k in ('aqua','glass') else .76)
+for k,h in [('white','fcf8ed'),('stone','ded9cb'),('grey','c2c6c4'),('trim','f6eedc'),('roof','464454'),('slate','698394'),('road','454956'),('walk','d5d2c5'),('pave','ece4d6'),('sand','dbc7ac'),('glass','22303c'),('aqua','6599a8'),('ink','294552'),('lawn','809d53'),('park','687f37'),('grass','376746'),('grass2','3d704e'),('sage','b7ce96'),('jade','508666'),('leaf','73a26d'),('lime','91b56b'),('pine','3f7364'),('gold','dfb266'),('red','b21425'),('bark','786350'),('tartan','c6614f'),('lane','f5d9b6'),('court','528a96'),('clay','e88e69'),('blue','497ea6'),('base','f9f4e6'),('bg','d1dbdc')]:mat(k,h,.38 if k in ('aqua','glass') else .76)
 class Model:
  def __init__(self,name,collection,x=0,y=0,z=0):
   self.name=name;self.c=collection;self.loc=(x,y,z);self.v=[];self.f=[];self.m=[];self.ids=[]
@@ -139,11 +139,10 @@ def field(x,y,r=36.5,k=42.2,lanes=8):
  o=Model('S01_田径场 · 跑道',sport,x,y)
  B=o.box;L=o.line;A=o.arc;R=r+lanes*1.22
  west=197.2-x  # Align field finish with the inside of the west rail.
- B((west+R+6)/2,0,.04,R+6-west,2*(k+R)+5,.14,'trackEdge')
+ B((west+54.86)/2,0,.04,54.86-west,2*(k+R)+5,.14,'trackEdge')
  for j,(size,m) in enumerate([(R,'tartan'),(r,'tartan')]):
   o.extr([(size*cos(i*pi/64),k+size*sin(i*pi/64))for i in range(65)]+[(size*cos(pi+i*pi/64),-k+size*sin(pi+i*pi/64))for i in range(65)],.18+j*.02,.02,m)
- for u in [-1,1]:
-  o.extr([(1.7*u,57),(29*u,57),(1.7*u,76)],.221,.019,'park')
+ # The two throwing sectors are built in athletics.py, behind the south goal.
  for i in range(lanes+1):
   a=r+i*1.22
   for d in [-1,1]:
@@ -222,7 +221,7 @@ def site(x1,x2,y2):
   for x in row(a,d,round((d-a)/6)):o.box(x,z,0,.78,.79,2)
  o.finish()
  return cx,cy,w
-cx,cy,W=site(-70,316,286)
+cx,cy,W=site(-70,349,286)
 for k,h in [('rose','ba8d7f'),('cream','eee4d1'),('black','23343c'),('greenGlass','07433e'),('sea','91bdb6'),('steel','9ca6a9'),('mahogany','732233'),('flag','da2421'),('plaza','bbbfc5'),('terrace','c8b4b0'),('edge','495729'),('olive','709443'),('chalk','e6e7e4'),('golden','e7aa40'),('rosebush','883d38')]:mat(k,h)
 for key,hexval in dict(limestone='eeeae3',frame='555d64',soffit='838991',grout='bfc1c3',ac='cecbc1',vent='686f73',foyer='132536',bronze='685042',lamp='fff5cc',tileRed='b55540',hedge='436125',joint='465267',hoop='92c6ca',mint='71ac91',brick='c25650',sunseat='f09627').items():mat(key,hexval)
 def include(filename):
@@ -271,7 +270,7 @@ include('passage')
 # North plaza, planting grid, central garden
 include('north')
 include('ring')
-for x,y,w,d in [(119,250,64,16),(48,192,41,5),(0,278,130,7),(111,278,86,7),(311,135,4,256),(-68.53,136,.51,259)]:
+for x,y,w,d in [(119,250,64,16),(48,192,41,5),(0,278,130,7),(111,278,86,7),(-68.53,136,.51,259)]:
  rect('G03_绿带',green,x,y,w,d,.074,.12,'lawn')
  if x< -68:continue
  if w>d:lineTrees(x-w/2,y,x+w/2,y,max(3,round(w/7)),.9)
@@ -292,7 +291,8 @@ mat('trackEdge','539883')
 field(249,180)
 include('sports')
 include('terrace')
-lineTrees(303.4,92,303.4,266,27,.83)
+include('athletics')
+include('avenue')
 for y0,y1 in [(239,263)]:lineTrees(195,y0,195,y1,4,.75)
 # slim lamps for scale
 o=Model('F05_步道灯 · 尺度示意',sign)
@@ -339,7 +339,7 @@ for area in b.context.screen.areas:
   sp=area.spaces.active;sp.overlay.show_overlays=False;sp.clip_end=5000;sp.clip_start=.1;sp.shading.type='SOLID';sp.shading.color_type='MATERIAL';sp.shading.show_cavity=True;sp.shading.cavity_type='WORLD';sp.shading.show_shadows=True
   rv=sp.region_3d;rv.view_location=(cx,cy,4);rv.view_distance=415;rv.view_rotation=cam.rotation_euler.to_quaternion();rv.view_perspective='ORTHO'
 s['参考状态']='按航拍与标注重建的外景。局部轴 +Y 向校北，单位米，尺寸估算。'
-b.data.texts.new('模型说明').write("""新泰一中东校区 · 13 看台立面、环园南路与气象
+b.data.texts.new('模型说明').write("""新泰一中东校区 · V28 南门和操场东侧绿化
 B01 教学楼，B02 科研楼，B03 办公楼，B04 学生公寓①，B05 学生公寓②，S03 体育中心，B06 餐厅。B07 是北面可见的附属体块，用途待核。按要求未建 X 楼。
 校内 +Y 从南门朝北，+X 指向大操场，+Z 向上。按米估测，非实测。体育中心两侧大门均已关闭。S08 卫生间在侧看台西端，S09 西围栏与环园南路等宽，东侧护栏转角向东留出约三米。科研楼台阶右转可进小花园。其他房间、内部楼梯、校外环境未还原。外墙、跑道、树木及窗格均有简化，校名按提供的手书描形。
 参考：两张标注航拍；抖音 7679070813945455033 正面、北广场与运动区；7133038485350501640 正立面、环园及两翼。只用公开画面目视建模，不含原片。本版参考航拍 7679817573944654537 及楼间截图。此前参考作品 7549133943884254524、7544327000887610682 及用户南门航拍图。
@@ -360,13 +360,13 @@ for curve in list(b.data.curves):
  if curve.users == 0: b.data.curves.remove(curve)
 for font in list(b.data.fonts):
  if font.filepath and font.filepath != '<builtin>': b.data.fonts.remove(font)
-b.ops.wm.save_as_mainfile(filepath=str(out_dir / 'Xintai_East_v26.blend'),compress=True)
+b.ops.wm.save_as_mainfile(filepath=str(out_dir / 'Xintai_East_v28.blend'),compress=True)
 for ob in s.objects:
  if ob.type=='MESH' and studio not in ob.users_collection and not ob.name.startswith('00_'):ob.select_set(True)
 for mesh in b.data.meshes:
  if mesh.users: assert not mesh.validate(),mesh.name
 print('GLB start',flush=True)
-b.ops.export_scene.gltf(filepath=str(out_dir / 'Xintai_East_v26.glb'),use_selection=True,export_format='GLB',export_materials='EXPORT',export_yup=True,export_cameras=False,export_lights=False,export_animations=False)
+b.ops.export_scene.gltf(filepath=str(out_dir / 'Xintai_East_v28.glb'),use_selection=True,export_format='GLB',export_materials='EXPORT',export_yup=True,export_cameras=False,export_lights=False,export_animations=False)
 print('GLB saved')
 
 

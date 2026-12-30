@@ -9,19 +9,19 @@ def east_court():
  B(118.5,53.65,.786,63,28,.024,'lawn')
  B(128,32.64,.018,56,6.54,.767,'park')
  B(121,67.14,.786,57,2.81,.19,'hedge')
- B(85.47,29.28,.02,2.94,12.99,.76,'grey')
+ B(85.47,34.28,.02,2.94,12.99,.76,'grey')
  B(89.28,72.32,.02,10.56,7.7,.76,'grey')
  # Eastern footpath returns to the east drive over five shallow treads.
  for j in range(5):
   B(153.62+.64*j,55.055,.02,.64,3.53,.68-.15*j,'pave')
   B(153.905+.64*j,55.055,.7-.15*j,.056,3.53,.009,'sill')
  # Turf bank and low retaining walls, closed all along the west side.
- B(80.086,49.485,.053,.172,53.33,.166,'grey')
- B(83.961,49.485,.04,.142,53.33,.989,'sill')
+ B(80.086,51.985,.053,.172,48.33,.166,'grey')
+ B(83.961,51.985,.04,.142,48.33,.989,'sill')
  def turf(u):return .228+.797*u+.078*sin(u*pi)
- for a,b_,m in [(22.82,36.94,'carpet'),(36.94,42.21,'wine'),(42.21,76.15,'carpet')]:
+ for a,b_,m in [(27.82,36.94,'carpet'),(36.94,42.21,'wine'),(42.21,76.15,'carpet')]:
   skin(o,lambda u,v:(80.16+3.74*u,a+(b_-a)*v,turf(u)),12,1,m)
- for y in (22.82,76.15):
+ for y in (27.82,76.15):
   skin(o,lambda u,v:(80.16+3.74*u,y,.071+(turf(u)-.071)*(v if y<30 else 1-v)),12,1,'grey')
  for i in range(8):
   for j in range(11):
@@ -32,24 +32,24 @@ def east_court():
  B(82,97.86,.18,3.83,11.28,.39,'hedge')
 
  # Forecourt, paving joints and steps
- B(99.59,13.75,.018,39.14,8.42,.12,'plaza')
- B(96.42,20.34,.019,32.72,5.02,.119,'plaza')
+ B(99.59,16.25,.018,39.14,13.42,.12,'plaza')
+ B(96.42,25.34,.019,32.72,5.02,.119,'plaza')
  for i in range(11):
-  x=80+3.89*i;d=13.16 if x<111 else 8.34
+  x=80+3.89*i;d=18.16 if x<111 else 13.34
   B(x,9.59+d/2,.138,.14,d,.012,'joint')
- for i in range(4):
-  y=9.62+3.83*i;w=39.16 if i<=2 else 26.05
+ for i in range(6):
+  y=9.62+3.33*i;w=39.16 if i<=4 else 26.05
   B(80+w/2,y,.14,w,.14,.017,'joint')
- B(90.585,21.87,.133,7.03,1.35,.417,'hedge')
+ B(90.585,26.87,.133,7.03,1.35,.417,'hedge')
  # Turf runs from the last forecourt tile to the east sidewalk.
- B(136.3725,12.93,.012,34.425,6.79,.151,'park')
+ B(136.3725,15.43,.012,34.425,11.79,.151,'park')
  # Continue the turf around both outer corners, stopping at the footway.
- B(151.2925,22.8475,.012,4.585,13.045,.151,'park')
+ B(151.2925,25.3475,.012,4.585,8.045,.151,'park')
  B(150.2925,70.25,.012,6.585,3.5,.151,'park')
  court_detail(o)
- for x in row(121,150,9):bush(o,x,15.09,.18,1.17,1.37,'hedge')
+ for x in row(120.2,148.9,9):bush(o,x,19.97,.163,1.09,1.29,'hedge')
  # Garden surface and the return around the research building.
- B(85.46,49.47,.765,2.84,53.36,.083,'pave')
+ B(85.46,51.97,.765,2.84,48.36,.083,'pave')
  # L-shaped landing leaves an unbroken planting bed at the southwest tree.
  B(90.71,72.115,.761,7.66,8.07,.079,'pave')
  B(87.885,65.975,.761,2.01,4.21,.079,'pave')
@@ -65,12 +65,12 @@ def east_court():
  gardenStart=len(o.v)
  treeStart=len(green.objects)
  for x in (106,127):
-  B(x,45.6,.165,1.99,15.43,.035,'pave')
- for i in range(45):
-  x=107+i*.98;y=42.68+2.63*sin(i*.192)
-  o.cyl(x,y,.169,1.009,.042,'pave',20)
+  B(x,47.6,.165,1.99,11.43,.035,'pave')
+ def garden_curve(u,v):
+  return 106+42*u,45.62+1.42*sin(2.65*pi*u)+1.84*(v-.5),.865-.65
+ skin(o,garden_curve,72,1,'pave')
  for x in range(94,150,4):
-  tree(x,38.13,1);green.objects[-1].scale=(.76,.76,1.75)
+  tree(x,42.08 if x<=102 else 37.63,1);green.objects[-1].scale=(.76,.76,1.75)
  for i in range(2):
   for j in range(10):
    x=97.4+j*5.36+rr(-.28,.28);y=59.21+i*4.5+rr(-.41,.41)
@@ -79,10 +79,10 @@ def east_court():
  for j in range(11):
   x=90.87+j*5.72
   tree(x,51.42,rr(.33,.45))
-  if j%2==0:tree(x+1.41,41.61,rr(.54,.76))
- for x,y,r in [(88.2,58.5,.69),(90.8,65.8,.74),(94.1,44,.72),(134,57.35,.87),(143,47,1.21),(152,58.2,1.11)]:
+  if j%2==0:tree(x+1.41,42.31 if x<105 else 40.78,rr(.54,.76))
+ for x,y,r in [(88.2,58.5,.69),(90.8,65.8,.74),(94.1,47,.72),(134,57.35,.87),(143,47,1.21),(152,58.2,1.11)]:
   tree(x,y,r)
- for x,y in [(93,65.5),(100,40.6),(110,48.4),(135,36.94),(143,64.4),(145,43),(92,59.35),(128,59.6)]:
+ for x,y in [(93,65.5),(99,43),(110,49.7),(135,36.94),(143,64.4),(145,41),(92,59.35),(128,59.6)]:
   for j in range(10):
    bush(o,x+rr(-2.2,2.2),y+rr(-1.15,1.15),.16,rr(.42,1),rr(.44,1.17),['edge','olive','hedge'][j%3])
  for j in range(7):

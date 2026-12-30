@@ -2,7 +2,7 @@ import bpy as b
 from pathlib import Path
 s = b.context.scene
 print(s.name, len(s.objects),'objects')
-assert 'v1.3' in s.name
+assert 'V28' in s.name
 for key in ['B01','B02','B03','B04','B05','B06','S01']:
     assert any(o.name.startswith(key) for o in s.objects),key
 assert not any(o.data.validate() for o in s.objects if o.type=='MESH')
@@ -81,7 +81,7 @@ for x in (194.4,195.2,196.49,196.51,198.9,199.1,202,204,229,254,279,296,301):
  for i in range(count):surface(x,81.52-(i+.5)*5.52/count,3,.175+1.98/count*(i+1))
 print('Empty arcades, six entries, 16 courts and stair treads verified')
 
-for y in range(24,90):surface(84.91,y,3,.85)
+for y in range(29,90):surface(84.91,y,3,.85)
 for i in range(8):surface(80.28+.51*i,83.67,3,.16+.1*i)
 for i in range(5):surface(153.62+.64*i,55.05,3,.7-.15*i)
 for x in (80.3,81.9,83.77):
@@ -144,7 +144,7 @@ assert all(20<o.dimensions.y<28 and 9.15<o.dimensions.x<15 for o in bad)
 ts=[o for o in s.objects if o.name.startswith('G_乔木') and 169<o.location.x<180 and 9<o.location.y<76]
 assert len(ts)==6 and all(abs(o.location.z-2.182)<.01 for o in ts)
 surface(184,73.18,7,5.376)
-print('V26 ten drops, concrete/asphalt, wall ramp, six courts, six trees and blue hut verified')
+print('V28 ten drops, concrete/asphalt, wall ramp, six courts, six trees and blue hut verified')
 
 # Cast against the landscaping meshes to avoid the canopies over the beds.
 plaza=next(o for o in s.objects if o.name.startswith('R02 '))
@@ -163,7 +163,7 @@ for y in range(11,75):
  for x in (170,173,177.8):
   assert ground(soil,x,y)=='sandSoil'
 for x in (180.1,187.9):surface(x,73.18,7,5.376)
-print('V26 landscaped stair edges, continuous sandy soil, long roof and enlarged pitches verified')
+print('V28 landscaped stair edges, continuous sandy soil, long roof and enlarged pitches verified')
 
 assert not any(o.name.startswith('S08 卫生间标识') for o in s.objects)
 for face in (-1,1):
@@ -193,7 +193,7 @@ print('Track-facing windows and doors, unmarked WC, wide west/east openings and 
 # Sample the continuous upper rail of the north enclosure, including both returns.
 rail=next(o for o in s.objects if o.name.startswith('S11 '))
 assert abs(rail.dimensions.z-3.634)<.002
-for start,end,fixed,across in [(197.26,301.20,270.60,True),(236.96,270.60,197.26,False),(245.06,270.60,301.20,False)]:
+for start,end,fixed,across in [(197.26,303.8,270.60,True),(236.96,270.60,197.26,False),(245.06,270.60,303.8,False)]:
  for i in range(151):
   u=start+(end-start)*i/150
   origin,axis=((u,fixed-.3,3.55),(0,1,0)) if across else ((fixed-.3,u,3.55),(1,0,0))
@@ -227,7 +227,7 @@ for x in (71.97,72.03,75.99,79.97,80.03):
  for y in (-3.21,-2.11,1.1,6.99):surface(x,y,.4,.084)
 for y in (48.15,116.55):
  assert material_at(-61.3,y)=='slate'
-print('V26 clear roads, gate, office junction, verges and relocated lights checked')
+print('V28 clear roads, gate, office junction, verges and relocated lights checked')
 
 for side in (-1,1):
  for y in (83.02,87.9):

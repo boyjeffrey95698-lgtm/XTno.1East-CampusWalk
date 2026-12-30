@@ -1,19 +1,19 @@
 const fs=require('fs'),path=require('path'),assert=require('assert');
 const base=process.argv[2]||path.resolve(__dirname,'..');
 const code=fs.readFileSync(path.join(base,'source/game.js'),'utf8')
-const glb=fs.readFileSync(path.join(base,'Xintai_East_v26.glb'))
+const glb=fs.readFileSync(path.join(base,'Xintai_East_v28.glb'))
 const world=JSON.parse(glb.subarray(20,20+glb.readUInt32LE(12)).toString())
 const trees=world.nodes.filter(n=>n.name?.startsWith('G_乔木')).map(n=>[n.translation[0],-n.translation[2]])
 assert(trees.length>200)
 const [free,grade,floor]=Function('treeLoc','const {hypot,abs,cos,sin,min,max,PI:pi}=Math,clamp=(x,a,b)=>min(b,max(a,x));let '+code.slice(code.indexOf('block=[['),code.indexOf('function canStep'))+'; return [free,underWing,floorAt]')(trees)
-for(const [x,y,dx,dy] of [[84.91,83.67,0,-28.62],[85.45,37.78,0,17.27],[85.45,55.05,78,0],[85.45,55.05,0,17],[85.45,37.78,0,-19],[76,83.67,9.42,0]]){
+for(const [x,y,dx,dy] of [[84.91,83.67,0,-28.62],[85.45,37.78,0,17.27],[85.45,55.05,78,0],[85.45,55.05,0,17],[85.45,37.78,0,-14],[76,83.67,9.42,0]]){
  for(let i=0;i<=1000;i++)assert(free(x+dx*i/1000,y+dy*i/1000),'blocked '+[x,y,dx,dy,i])
 }
 for(const side of [-1,1]){
  assert(!free(side*2.44,9.16),'LED edge')
  for(let i=0;i<=80;i++)assert(free(side*2.85,7+i/10),'gate stair access')
 }
-for(const [x,y] of [[86,95],[87,29],[105,22],[119,19],[105,69]]) assert(!free(x,y))
+for(const [x,y] of [[86,95],[87,29],[105,27],[119,24],[105,69]]) assert(!free(x,y))
 console.log('Entrance, paths, steps, hedge and facade collision OK with',trees.length,'trees')
 
 
@@ -53,7 +53,7 @@ for(let d of [-1,1]){
 }
 for(let a of [-4.3,4.3])route('flag',[[a,0],[a,42]])
 route('garden turn right',[[76,83.67],[84.91,83.67],[84.91,55.05],[160,55.05]])
-route('south garden access',[[76,20.92],[84.91,20.92],[84.91,55.05]])
+route('south garden access',[[76,25.92],[84.91,25.92],[84.91,55.05]])
 route('gate to track',[[159,111.85],[181.5,111.85],[204,111.85],[204,96],[204,75]])
 route('gate to WC',[[159,111.85],[173,111.85],[173,82.1]])
 route('bank',[[76,53],[85.45,53]])
@@ -63,14 +63,14 @@ for(const d of [-1,1]){
  route('axis',[[d*4.4,4],[d*4.4,47]])
 }
 for(let j of [-2.4,0,2.4]){
- route('south route',[[-65,4.12+j],[75,4.12+j],[82,3+j],[307,3+j]])
+ route('south route',[[-65,4.12+j],[75,4.12+j],[82,3+j],[321,3+j]])
  route('avenue',[[160+j,3],[160+j,278]])
 }
-for(let x of [-65.25,76,307,15])route('north-south',[[x,x===15?180:4],[x,x===307?278:267]])
-for(let [y,a,b] of [[53,-65,76],[111,-65,155],[180,-65,165],[239,15,160],[267,-65,160],[278,160,307]])route('cross street',[[a,y],[b,y]])
+for(let x of [-65.25,76,321,15])route('north-south',[[x,x===15?180:4],[x,x===321?278:267]])
+for(let [y,a,b] of [[53,-65,76],[111,-65,155],[180,-65,165],[239,15,160],[267,-65,160],[278,160,321]])route('cross street',[[a,y],[b,y]])
 for(let [x,y] of trees){
  assert(!(x>=156&&x<=164&&y>0&&y<278),'avenue tree '+[x,y])
- assert(!(x>72&&x<307&&y>-2.15&&y<7.25),'south tree '+[x,y])
+ assert(!(x>72&&x<321&&y>-2.15&&y<7.25),'south tree '+[x,y])
  assert(!(x>=-65&&x<=72&&y>1.25&&y<7.42),'guard tree '+[x,y])
 }
 for(let y=9;y<122.7;y+=.1)assert.equal(free(169,y),y>=107.39&&y<=116.55)
@@ -148,13 +148,13 @@ for(const [face,bays] of [['outer',6],['inner',8]]){
  console.log(face,totals,'lit, out of',bays*5,'per wing')
 }
 
-assert(!trees.some(([x,y])=>x>=197.2&&x<=301.26&&y>=236&&y<=270.66))
-for(let x=197.26;x<=301.2;x+=.125){
+assert(!trees.some(([x,y])=>x>=197.2&&x<=303.86&&y>=236&&y<=270.66))
+for(let x=197.26;x<=303.8;x+=.125){
  assert(!free(x,270.60))
- assert.equal(free(x,269.6),x>=197.6&&x<=300.86,'apron between corner posts '+x)
+ assert.equal(free(x,269.6),x>=197.6&&x<=303.46,'apron between corner posts '+x)
  assert(free(x,271.6)&&free(x,278),'outer road open at '+x)
 }
-for(const [x,start] of [[197.26,236.96],[301.2,245.06]]){
+for(const [x,start] of [[197.26,236.96],[303.8,245.06]]){
  for(let y=start;y<=270.6;y+=.125)assert(!free(x,y))
 }
 console.log('North field clear, fence solid, apron and outer road walkable')
@@ -195,3 +195,34 @@ for(const [x,y] of trees){
  }
 }
 console.log('New entrances and stairways clear of trunks')
+
+for (let x of [323.5,326.5,329.5,332.5]) route('east drive',[[x,3],[x,278]])
+route('east entrance',[[288,96],[337.65,96],[337.65,202]])
+route('crest',[[337.65,96],[346.45,96],[346.45,240],[337.65,240]])
+for(const x of [297.39,301.17])route('runway',[[x,127],[x,232]])
+route('south sectors',[[221,123.8],[277,123.8]])
+
+
+for(const d of [-1,1]){
+ route('side wicket',[[0,-26],[0,-12],[13*d,-12],[13*d,2]])
+ for(const [x,y] of [[10.96,-3.64],[15.05,-3.64],[19.12,-1.61],[7.45,-14.73],[1.2,-17.52]])assert(!free(d*x,y),'gate collision '+[d*x,y])
+}
+assert(!free(0,-3.7),'folding gate')
+for(const y of [-5.4,-6.5,-8.3,-10.9,-12.6])route('east apron',[[13,y],[20,y]])
+route('east apron northbound',[[16.6,-15],[16.6,-4.6]])
+route('new grass strip',[[315.4,8],[315.4,273]])
+
+for(const d of [-1,1]){
+ const near=trees.filter(([x,y])=>x*d>19&&x*d<66&&y< -4&&y> -17.9)
+ assert(near.length===6&&near.every(([x,y])=>Math.abs(y+16)<.01),'one roadside row only '+JSON.stringify(near))
+ for(const y of [-6,-9,-12.5])route('parking forecourt',[[19.4*d,y],[65.6*d,y]])
+}
+let spacing=Infinity
+for(const x of [321.45,334.55])for(const y of [16,38,60,82,108,130,152,174,196,218,250,268]){
+ assert(!free(x,y),'lamp collision')
+ const nearest=Math.min(...trees.map(([u,v])=>Math.hypot(u-x,v-y)))
+ spacing=Math.min(spacing,nearest)
+ assert(nearest>3.28,'east lamp and trunk '+[x,y,nearest])
+}
+console.log('Minimum trunk to lamp distance',spacing.toFixed(2),'m')
+

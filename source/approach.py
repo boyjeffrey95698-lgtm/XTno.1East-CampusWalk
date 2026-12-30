@@ -10,13 +10,15 @@ def globe(o,x,y,z,r,material='lamp'):
  bm.free()
 def chandelier(o,x,y):
  for z,r,h in [(.07,.36,.24),(.31,.245,.5),(.81,.12,3.4),(3.76,.21,.18),(4.16,.15,.62)]:o.cyl(x,y,z,r,h,'bronze',12)
- for i in range(6):
-  a=i*pi/3
-  X=x+.61*cos(a);Y=y+.61*sin(a)
-  o.line(x,y,X,Y,3.81,.083,'bronze',.09)
-  o.cyl(X,Y,3.86,.071,.38,'bronze',10)
-  globe(o,X,Y,4.31,.19)
- globe(o,x,y,4.89,.244)
+ for k,(amount,r,h) in enumerate([(10,1.03,4.42),(7,.746,4.98),(4,.452,5.46)]):
+  for j in range(amount):
+   a=j*2*pi/amount+.24*k
+   X=x+r*cos(a);Y=y+r*sin(a)
+   beam(o,(x,y,3.36+k*.48),(X,Y,h-.29),.053,'bronze')
+   o.cyl(X,Y,h-.31,.046,.23,'bronze',8)
+   globe(o,X,Y,h,.148)
+ o.cyl(x,y,4.61,.072,1.125,'bronze',8)
+ globe(o,x,y,5.88,.174)
 def boards(o,x,y):
  B=o.box
  for d in (-1,1):
@@ -169,59 +171,13 @@ B(110,-15.12,-.18,1200,5.74,.239,'walk')
 for left,right in [(-490,-16),(16,710)]:
  B((left+right)/2,-9.36,-.185,right-left,5.78,.245,'park')
  B((left+right)/2,-17.68,.06,right-left,.61,.086,'grey')
- B((left+right)/2,-11.98,.061,right-left,.36,.071,'sill')
+ # Keep the two paved parking strips level all the way to the roadside trees.
+ a0,a1=(left,-66) if right<0 else (66,right)
+ B((a0+a1)/2,-11.98,.061,a1-a0,.36,.071,'sill')
 for j in range(46):
  x=-82+j*9.11
  if abs(x)<65:continue
- tree(x,-8.79,.82);green.objects[-1].location.z=.06
+ tree(x,-16 if abs(x)<89 else -8.79,.72);green.objects[-1].location.z=.06
 B(0,-10,.063,31,14,.014,'walk')
-upper=len(o.v)
-for d in (-1,1):
- a=15.56*d
- B(a,-3.4,0,1.18,1.62,2.56,'limestone');B(a,-3.4,2.56,1.36,1.82,.18,'steel')
- x=20*d
- B(x,-1.5,.025,7.22,5.2,3.12,'cream')
- for k in (-1,1):
-  B(x,-1.5+2.61*k,.89,6.96,.17,1.87,'glass')
-  B(x,-1.5+2.73*k,.81,7.19,.28,.14,'chalk')
-  for u in range(-3,4):B(x+u,-1.5+2.72*k,.91,.083,.14,1.93,'limestone')
-  B(x+3.61*k,-1.5,.92,.16,4.9,1.83,'greenGlass')
-  for v in (-2,-1,0,1,2):B(x+3.72*k,-1.5+v,.94,.15,.09,1.86,'chalk')
- B(x,-1.5,3.12,7.95,5.83,.24,'chalk')
- verts=[(x+i,-1.5+j,3.36) for i,j in [(-4,-3),(4,-3),(4,3),(-4,3)]]+[(x-2,-1.5,4.52),(x+2,-1.5,4.52)]
- o.add(verts,[(0,1,5,4),(1,2,5),(2,3,4,5),(3,0,4)],'tileRed')
- B(x,-1.5,4.49,4.38,.18,.17,'mahogany')
- for j in range(1,11):
-  for k in (-1,1):B(x,-1.5+k*.275*j,4.51-j*.107,4+j*.36,.089,.065,'tileRed')
- o.cyl(d*14,-3.6,.1,.068,6,'steel')
- B(d*14,-3.15,6,.68,1.31,.12,'steel')
- for x in row(25,61,7):
-  B(d*x,-3.95,.81,4.57,.3,1.11,'frame')
-  for sgn in (-1,1):B(d*x+sgn*1.85,-3.95,-1.04,.096,.098,2,'frame')
-  B(d*x,-4.15,.91,4.32,.13,.92,'chalk')
-  tree(d*x,-7,.73)
- for u in range(8):
-  xx=d*(6.28+u*.62)
-  B(xx,-10.6,.081,.26,.28,.84,'golden')
-  for z in (.28,.64):B(xx,-10.6,z,.27,.29,.117,'black')
-
-B(110,-26,.079,1200,.19,.014,'golden')
-for y in (-30,-22):
- for x in range(-490,710,7):B(x,y,.079,3.72,.125,.012,'chalk')
-# Offset pedestrian wicket and folding steel lattice
-for u in range(24):
- x=-5.5+.82*u
- for a in (0,.41):B(x+a,-3.57,.18,.084,.16,1.42,'frame')
- for t in (-1,1):
-  o.add([(x+a,-3.72,z+e) for a,z in [(0,.8+.59*t),(.82,.8-.59*t)]for e in (-.05,.05)],[(0,2,3,1)],'steel')
- o.cyl(x,-3.63,.09,.107,.19,'black',8)
-B(4.23,-3.57,1.56,19.94,.24,.09,'steel')
-B(-5.8,-3.61,0,.82,.66,1.94,'black')
-for x in [-14.3,-11.84,-8.73,-6.69]:
- B(x,-3.44,.08,.52,.71,1.2,'steel');B(x,-3.44,1.29,.57,.78,.17,'red')
-B(11,-8.5,.08,4.37,3.55,2.67,'grey');B(11,-8.5,2.75,4.79,3.84,.25,'blue')
-B(11,-10.35,1.06,3.89,.2,1.24,'glass')
-for d in [-1,1]:
- for x in range(9):tree(d*(21+5*x),-16,rr(.78,1))
-o.v[upper:]=[(x,y,z+(1.05 if y>-5 else 0)) for x,y,z in o.v[upper:]]
 o.finish()
+include('south_gate')

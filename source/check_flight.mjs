@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import * as T from 'three'
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
 
-const file=fs.readFileSync(new URL('../Xintai_East_v26.glb',import.meta.url))
+const file=fs.readFileSync(new URL('../Xintai_East_v28.glb',import.meta.url))
 const {scene}=await new GLTFLoader().parseAsync(file.buffer.slice(file.byteOffset,file.byteOffset+file.length),'')
 const src=fs.readFileSync(new URL('game.js',import.meta.url),'utf8')
 const code=src.slice(src.indexOf('const flightGrid='),src.indexOf('function obtain('))

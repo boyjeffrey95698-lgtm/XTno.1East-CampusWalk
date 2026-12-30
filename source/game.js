@@ -172,6 +172,10 @@ function makeMat(tag){
  cover=packSnow*smoothstep(.14,.76,up+n2*.5);
  #endif
  #ifdef GREEN
+ if(wpos.x>222.&&wpos.x<276.&&wpos.z< -109.&&wpos.z> -124.&&wpos.y<.24){
+   float wear=smoothstep(-.17,.37,n2+.54*n1+.3*fine+.42*(macro-.5));
+   diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.375,.268,.14),wear*.86);
+ }
  if(wpos.x>83.48&&wpos.x<151.02&&wpos.z< -117.&&wpos.z> -174.&&wpos.y>.95&&up>.9&&length(wpos.xz-vec2(118.,-145.5))<18.65){
   float straw=smoothstep(-.21,.32,n1+.51*n2+fine*.27+.3*(macro-.5));
   diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.5,.347,.104),.7*straw);
@@ -251,6 +255,16 @@ function makeMat(tag){
  vec2 sep=abs(fract(cut+.5)-.5)/max(fwidth(cut),vec2(.0001));
  diffuseColor.rgb*=1.+n1*.072+fine*.21-.215*(1.-smoothstep(.08,.92,min(sep.x,sep.y)))*(1.-smoothstep(.35,1.,max(fwidth(cut.x),fwidth(cut.y))));
  #endif
+ #ifdef FLOWER
+ if(wpos.x>312.){
+  vec2 patchUV=wpos.xz*12.+vec2(n2,n3)*1.5;
+  float detail=1.-smoothstep(.2,1.1,length(fwidth(patchUV)));
+  float dotBloom=1.-smoothstep(.1,.46,length(fract(patchUV)-.5));
+  float petal=smoothstep(-.34,.1,.6*n1+.61*fine+.4*n3+.36*(dotBloom-.31)*detail);
+  diffuseColor.rgb=mix(vec3(.061,.105,.026),diffuseColor.rgb,petal)*(.79+.41*fine+.35*n2+.23*n3);
+  diffuseColor.rgb+=vec3(.39,.136,.2)*detail*dotBloom*petal;
+ }
+ #endif
  #ifdef SOIL
  float grit=texture2D(noiseMap,st*.53).r-.5;
  float canopy=length(vec2(wpos.x-174.,clamp(floor((-wpos.z-16.)*.1+.5),0.,5.)*10.+16.+wpos.z));
@@ -262,7 +276,7 @@ function makeMat(tag){
  float grain=texture2D(noiseMap,st*.235).r-.5;
  float close=1.-smoothstep(8.,44.,depth);
  diffuseColor.rgb*=.97+.22*n1+.21*n2+.32*fine+.41*grain*close;
- float kerb=min(abs(abs(wpos.x-160.)-4.),abs(abs(wpos.x-76.)-4.));
+ float kerb=wpos.x>310.?abs(abs(wpos.x-328.)-6.):min(abs(abs(wpos.x-160.)-4.),abs(abs(wpos.x-76.)-4.));
  if(wpos.z< -8.&&wpos.z> -267.)diffuseColor.rgb*=1.-.19*exp(-3.25*kerb);
  float wheels=min(abs(abs(wpos.x-160.)-1.84),abs(abs(wpos.z+2.55)-2.2));
  if(wpos.x>156.&&wpos.x<164.||wpos.x>169.&&wpos.z> -7.25)diffuseColor.rgb*=1.-.069*exp(-2.6*wheels*wheels);
@@ -310,6 +324,7 @@ function makeMat(tag){
    diffuseColor.rgb*=vec3(1.12,1.11,1.06)*clamp(.99+1.64*(luma-.35),.52,1.65);
   #elif defined(GREEN)
    float tufts=clamp(.99+2.21*(luma-.24),.46,1.55);
+   if(abs(wpos.x-249.)<34.01 && abs(wpos.z+180.)<52.51)tufts=mix(1.,tufts,.28);
    diffuseColor.rgb*=mix(vec3(.92,1.04,.98),vec3(1.19,1.18,1.06),macro)*tufts;
   #else
    float vertical=1.-smoothstep(.4,.82,up);
@@ -497,7 +512,7 @@ function makeMat(tag){
  outgoingLight*=.72+.28*smoothstep(.0,1.55,wpos.y+up*1.36);
  #endif
  if(up>.72&&wpos.y<32.){
-  vec2 groundUV=(wpos.xz+vec2(80.,320.))/409.6;
+  vec2 groundUV=(wpos.xz+vec2(80.,320.))/435.2;
   float exposure=texture2D(exposureGrid,groundUV).r;
   outgoingLight*=.16+.84*exposure;
   outgoingLight*=mix(vec3(1.),vec3(.79,.89,1.),(1.-exposure)*cover);
@@ -622,7 +637,7 @@ function obtain(sceneIn){
  if(['leaf','jade','pine','lime','gold'].includes(k)&&o.parent?.name.startsWith('G_乔木'))continue
  if(k==='cloth'){animateFlag=installFlag(o,world,compact);continue}
  if(k==='stars')continue
- let tag=({sandSoil:'SOIL',entryLamp:'LAMP',led:'LED',paleTile:'WALKTILE',walkTile:'WALKTILE',tactile:'TACTILE',doorGlass:'WINDOW'})[k]||(['peony','lilac','pollen','flowerWhite','summerLeaf','summerBud'].includes(k)?'FLOWER':k==='pinkGranite'?'PINK':k==='porcelainTile'?'BAND':k==='emerald'?'EMERALD':k==='silverPath'?'COURTSTONE':k==='charcoal'?'BITUMEN':k==='road'?'ASPHALT':k==='hoop'?'BACKBOARD':k==='lamp'?'LAMP':['plaster','chalk','cream','white','stone','limestone','trim'].includes(k)?'WALL':k==="greenGlass"?"HALL":['leaf','jade','pine','lime','gold'].includes(k)?'TREE':['jadePane','blueWater','glass','ink','smoke','slate','aqua','greenGlass','sea'].includes(k)?'WINDOW':['carpet','vine','boxwood','chartreuse','wine','fern','fir','lawn','park','hedge','edge','grass','grass2','olive','rosebush'].includes(k)?'GREEN':['hallTile','terrace','plaza','walk','pave','sand'].includes(k)?'PLAZA':'SOLID')
+ let tag=({pitSand:'SOIL',throwField:'GREEN',sandSoil:'SOIL',entryLamp:'LAMP',led:'LED',paleTile:'WALKTILE',walkTile:'WALKTILE',tactile:'TACTILE',doorGlass:'WINDOW'})[k]||(['vergePink','phlox','peony','lilac','pollen','flowerWhite','summerLeaf','summerBud'].includes(k)?'FLOWER':k==='pinkGranite'?'PINK':k==='porcelainTile'?'BAND':k==='emerald'?'EMERALD':k==='silverPath'?'COURTSTONE':k==='charcoal'?'BITUMEN':k==='road'?'ASPHALT':k==='hoop'?'BACKBOARD':k==='lamp'?'LAMP':['plaster','chalk','cream','white','stone','limestone','trim'].includes(k)?'WALL':k==="greenGlass"?"HALL":['leaf','jade','pine','lime','gold'].includes(k)?'TREE':['jadePane','blueWater','glass','ink','smoke','slate','aqua','greenGlass','sea'].includes(k)?'WINDOW':['carpet','vine','boxwood','chartreuse','wine','fern','fir','lawn','park','hedge','edge','grass','grass2','olive','rosebush'].includes(k)?'GREEN':['hallTile','terrace','plaza','gatePaving','walk','pave','sand'].includes(k)?'PLAZA':'SOLID')
  if((k==='white'||k==='bark')&&o.parent?.name.startsWith('G_乔木'))tag='WOOD'
  let geo=o.geometry.clone();for(let a in geo.attributes)if(!['normal','position'].includes(a))geo.deleteAttribute(a);
  let nc=geo.attributes.position.count,colors=new Float32Array(nc*3);
@@ -688,7 +703,7 @@ function terrain(){
  const dummy=new T.Object3D(),belt=[]
  for(let i=0;i<850;i++){
   let a=rand()*2*pi,u=cos(a),v=sin(a),k=1/max(abs(u),abs(v)),r=.86+rand()*1.35
-  let xx=123+u*k*(202+rand()*45),zz=-141+v*k*(164+rand()*49)
+  let xx=134.5+u*k*(214+rand()*45),zz=-141+v*k*(164+rand()*49)
   if(zz>13&&zz<38)continue
   belt.push({pos:new V(xx,-.24,zz),scale:new V(r,r*(.81+rand()*.51),r)})
  }
@@ -877,7 +892,7 @@ let shadow=new T.Mesh(footprint,new T.MeshBasicMaterial({map:glowMaterial.map,co
 
 const gateSpawn=['校门内路',-5.355,-.845,-.0024,.0105]
 const spots=[
- ['南门广场',-4.44,13.84,.088,.188],['主教学楼',-9,33.5,.265,.282],['科研楼',71,77,1.01,.408],['办公楼',70.9,18,1.04,.277],['林荫广场',4,140,-3.02,.218],['环形花园',98.1,145.5,1.08,.06],['宿舍区',76,157,.07,.147],['学生餐厅',-4,166,-.55,.231],['大操场',249,96,-.34,.027],['篮球场',232,43,.46,.038],['南门外',-10.25,-9.32,.061,.091],['体育看台',214,170,-1.27,.225],['楼间小花园',85.45,55.05,Math.PI/2,.018],['办公楼门厅',96,8.31,.68,.48],
+ ['南门广场',-4.44,13.84,.088,.188],['主教学楼',-9,33.5,.265,.282],['科研楼',71,77,1.01,.408],['办公楼',70.9,18,1.04,.277],['林荫广场',4,140,-3.02,.218],['环形花园',98.1,145.5,1.08,.06],['宿舍区',76,157,.07,.147],['学生餐厅',-4,166,-.55,.231],['大操场',249,96,-.34,.027],['篮球场',232,43,.46,.038],['南门外',0,-26.8,0,.148],['体育看台',214,170,-1.27,.225],['楼间小花园',85.45,55.05,Math.PI/2,.018],['办公楼门厅',96,8.31,.68,.48],
  ['公寓大道',93,180,pi/2,.04],['体育中心',151,180,pi/2,.087],['体育中心西门',161.3,180,pi/2,.16],['环园南路',82,111.85,pi/2,.026],
  ['学生公寓①',75.9,181,-.49,.56],['学生公寓②',78.4,180,.48,.56],['石廊花架',128.68,161.72,2.53,.055],['看台入口',203,180,-pi/2,.098],
  ['教学楼北门',-5.6,133.4,2.957,.26],['无障碍坡道',-20.64,59.56,pi/2,.057],
@@ -889,7 +904,10 @@ const spots=[
  ['科研楼平台',84.91,83.67,pi,-.064],['显示屏背面',0,14.93,pi,.101],
  ['操场卫生间',181.5,96,pi,.041],['球场西门',165.35,111.85,pi/2,.011],
  ['红旗广场',-4,22,.15,.177],['体育中心南北路',160,122,0,.038],
- ['球场南路',175,2.55,pi/2,.04],['门卫北路',-31,4.23,pi/2,.045]
+ ['球场南路',175,2.55,pi/2,.04],['门卫北路',-31,4.23,pi/2,.045],
+ ['南弯铅球区',249,104,0,-.19],['双向跳远区',299.23,127,0,-.122],
+ ['东南升旗台',288,99,2.25,.38],['操场东路',327,82,.21,.004],
+ ['东路花坡',337.63,110,.55,-.13],['办公楼前庭',112.8,10.87,1.42,.02]
 ]
 let x,y,h=0,yaw,pitch,flyH=0,vy=0,backup,turn=0,up=0,dn=0,keys={},jx=0,jy=0;
 function setView(garden=false){
@@ -1013,11 +1031,21 @@ const photoSpots=[
  [50,84,48,1.57,-.78,1.09,'科研楼西侧俯瞰'],
  [-75,174,37,.47,-.58,.88,'餐厅西侧俯瞰'],
  [81,62,10,1.09,-.59,.81,'科研楼西南树池'],
- [95.2,14,7.6,1.03,-.69,.89,'办公楼南入口'],
- [113,3.7,13,1.04,-.57,.86,'办公楼草坪小路'],
+ [95.2,19,7.6,1.03,-.69,.89,'办公楼南入口'],
+ [130,4.5,24,.52,-1.085,1.02,'办公楼草坪小路'],
  [144,4,12,.54,-.59,.92,'办公楼东南转角'],
  [-65.7,192,17,.34,-.58,.89,'餐厅西梯墙顶'],
- [134,4,35,0,-1.29,.8,'办公楼南侧俯瞰']
+ [134,4,35,0,-1.29,.8,'办公楼南侧俯瞰'],
+ [249,62,61,0,-.63,1.07,'南弯与球场'],
+ [275,185,46,pi/2,-1.02,1.16,'东直道与跳远区'],
+ [279,112,21,2.47,-.59,1.06,'东南升旗台'],
+ [317,80,28,.23,-.52,1.01,'东路花坛'],
+ [125,-41,69,.04,-.745,1.0,'办公楼前庭与花园'],
+ [0,-34,2.94,0,.113,.76,'校门正面'],
+ [0,-43,28,0,-.609,.99,'门卫与校门广场'],
+ [325,89,34,.036,-.83,1.1,'操场东侧绿化'],
+ [0,-64,45,0,-.609,1.074,'校门两侧全景'],
+ [326,109,4,.009,-.14,1.01,'东路林荫与路灯']
 ]
 function photo(i){
  localFlight=false;if(!air){backup=[x,y,yaw,pitch];h=vy=0;air=true}
@@ -1097,8 +1125,49 @@ document.addEventListener('fullscreenchange',()=>{
  }
  resize()
 })
+// A confirmed tap tries the app first. A hidden page cancels the web fallback.
+const profileWeb='https://v.douyin.com/KsvYnQeJV14/'
+const profileMessage=$('profileText').textContent
+const profileShade=$('profileShade'),author=$('author'),launch=$('toDouyin'),cancel=$('stayHere')
+let launchTimer,asked=false
+function closeProfile(){
+ clearTimeout(launchTimer);asked=false
+ profileShade.hidden=true
+ $('wait').inert=false
+ author.focus({preventScroll:true})
+}
+author.addEventListener('click',e=>{
+ e.stopPropagation()
+ $('profileText').textContent=profileMessage
+ profileShade.hidden=false
+ $('wait').inert=true
+ cancel.focus({preventScroll:true})
+})
+cancel.onclick=closeProfile
+profileShade.onclick=e=>{if(e.target===profileShade)closeProfile()}
+launch.onclick=e=>{
+ if(profileShade.hidden||asked){e.preventDefault();return}
+ asked=true
+ $('profileText').textContent='正在打开抖音…若未打开，将自动转到网页版。'
+ launchTimer=setTimeout(()=>{
+  if(!asked||profileShade.hidden)return
+  const visible=!document.hidden
+  closeProfile()
+  // Keep the navigation in this tab so it is not blocked as a timed popup.
+  if(visible)window.location.assign(profileWeb)
+ },2500)
+}
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&asked)closeProfile()})
+window.addEventListener('pagehide',()=>{if(asked)closeProfile()})
 window.onkeydown=e=>{
+ if(!profileShade.hidden){
+  if(e.code==='Escape'){e.preventDefault();closeProfile()}
+  if(e.code==='Tab'){e.preventDefault();(document.activeElement===cancel?launch:cancel).focus()}
+  return
+ }
  if(!$('wait').hidden){
+  if(e.target===author&&e.code!=='Tab')return
+  if(e.code==='Tab'){e.preventDefault();(e.target===author?$('wait'):author).focus();return}
   if(!e.repeat&&(e.code==='Enter'||e.code==='Space'))$('wait').click()
   e.preventDefault();return
  }
@@ -1233,10 +1302,11 @@ window.visualViewport?.addEventListener('resize',resize)
 window.addEventListener('touchend',e=>{if(!e.touches.length){clearStick();drag=ascendId=descendId=-1;up=dn=0}},true)
 window.addEventListener('touchcancel',e=>{if(!e.touches.length)stopInputs()},true)
 document.addEventListener('contextmenu',e=>{if(e.target.closest('header,footer,#screen'))e.preventDefault()})
-block=[[-18.7,18.7,65,105.2],[-61.14,-17.05,61.25,64.13],[17.05,61.14,61.25,64.13],[-17.94,-13.2,60.22,66],[13.2,17.94,60.22,66],[-22.24,-11.74,115.73,116.86],[11.74,22.24,115.73,116.86],[94,146.5,68.02,80.4],[81.56,144.5,90.6,102.7],[135,144,79,92],[85.48,96,75.25,91],[86.77,96,74.22,75.26],[85.86,87,22.4,36.26],[86.54,101.5,22.15,38.32],[110.9,149.5,15.81,29.9],[110,115.2,14.96,17.8],[86.92,94.1,20.87,22.8],[91.2,150,65.41,68.65],[21.48,71,197.5,233],[83,151,195.8,233],[-56.25,10.22,200.04,255.78],
+block=[[-18.7,18.7,65,105.2],[-61.14,-17.05,61.25,64.13],[17.05,61.14,61.25,64.13],[-17.94,-13.2,60.22,66],[13.2,17.94,60.22,66],[-22.24,-11.74,115.73,116.86],[11.74,22.24,115.73,116.86],[94,146.5,68.02,80.4],[81.56,144.5,90.6,102.7],[135,144,79,92],[85.48,96,75.25,91],[86.77,96,74.22,75.26],[85.86,87,27.4,41.26],[86.54,101.5,27.15,41.32],[110.9,149.5,20.81,34.9],[110,115.2,19.96,22.8],[86.92,94.1,25.87,27.8],[91.2,150,65.41,68.65],[21.48,71,197.5,233],[83,151,195.8,233],[-56.25,10.22,200.04,255.78],
  [-62.31,-44.79,191.57,193.22],[-18.84,-16.27,191.65,192.71],
  [-62.36,-61.49,192.9,217.24],[-62.16,-55.93,216.49,217.24],
- [28,66,242,259],[167.48,192.46,122.62,237.38],[192.76,196.77,123.6,142.7],[192.76,196.77,143.4,163.02],[192.76,196.77,196.98,216.6],[192.76,196.77,217.3,236.4],[21.5,32.2,196.5,199],[59.7,70.5,196.45,199],[83.45,94,194.96,196.2],[70,71.39,201,211],[82.61,84,201,211],[79.72,84.24,9.32,18.72],[84.09,86.85,9.55,18.49],[197.1,202.24,135.92,138.52],[15,24.1,-4.7,1.45],[-24.1,-15,-4.7,1.45],[-6.39,15.2,-4.04,-3.02],[8.4,13.6,-10.8,-6.25],[-2.70,2.70,8.72,9.61],[-8,8,103,105.4]]
+ [28,66,242,259],[167.48,192.46,122.62,237.38],[192.76,196.77,123.6,142.7],[192.76,196.77,143.4,163.02],[192.76,196.77,196.98,216.6],[192.76,196.77,217.3,236.4],[21.5,32.2,196.5,199],[59.7,70.5,196.45,199],[83.45,94,194.96,196.2],[70,71.39,201,211],[82.61,84,201,211],[79.72,84.24,9.32,23.72],[84.09,86.85,9.55,18.49],[197.1,202.24,135.92,138.52],[15.57,22.68,-4.23,.99],[-22.68,-15.57,-4.23,.99],
+ [-10.75,10.75,-4.17,-3.28],[-10.48,-7.8,-7.51,-5.44],[-2.70,2.70,8.72,9.61],[-8,8,103,105.4]]
 const archPosts=[];
 for(let i=0;i<=10;i++){
  const a=-.088+(pi/2+.176)*i/10
@@ -1269,8 +1339,8 @@ function free(a,b){
   if(sector>0&&sector<10&&![2,7,9].includes(Math.floor(sector))&&abs(hypot(a-118,b-145.5)-21)<.54)return false
  }
 
- if(a< -68.41||a>314.35||b< -32||b>284.88)return false;
- if(a>=101.5&&a<=110.9&&b>22.15-(a-101.5)*6.4/9.4&&b<36.26-(a-101.5)*6.4/9.4)return false
+ if(a< -68.41||a>347.25||b< -32||b>284.88)return false;
+ if(a>=101.5&&a<=110.9&&b>27.15-(a-101.5)*6.4/9.4&&b<41.26-(a-101.5)*6.4/9.4)return false
  let u=abs(a);
  if(abs(a+61.3)<.45&&min(abs(b-48.15),abs(b-116.55))<.45)return false
  if(b>115.4&&b<117.15&&u>11.3&&u<22.75)return false
@@ -1284,8 +1354,14 @@ function free(a,b){
  if(a>=-19.96&&a<=-8.91&&abs(b-rampEdge(a))<.15)return false
  if(abs(b-16.16)<.61&&abs(u-20.55)<8.46)return false
  if(b>10.32&&b<13.39&&abs(u-6.32)<.21)return false
- if(b< -3&&b> -4.48&&(u>14||[-14.3,-11.84,-8.73,-6.69].some(v=>abs(a-v)<.46)))return false
- if(b< -10.1&&b> -11.13&&u>5.94&&u<10.96)return false
+ if(b<0){
+  if(abs(b+3.7)<.56&&u>=14.4)return false
+  if(abs(b+3.64)<.94&&min(abs(u-10.96),abs(u-15.05))<.86)return false
+  if(abs(b+2.89)<.38&&u>5.26&&u<10.2)return false
+  if(abs(b+14.78)<.46&&[3.04,7.45,11.86].some(k=>abs(u-k)<2.11))return false
+  if(u<15.3&&hypot(u-1.2-2.28*clamp(Math.round((u-1.2)/2.28),0,6),b+17.52)<.435)return false
+  if(a< -15.73&&a> -16.32&&b> -10.9&&b< -4.62)return false
+ }
  if(abs(b-65.51)<.23&&u>16.8&&u<61.21)return false
  if(abs(b-8.61)<.52&&abs(u-7.53)<.52)return false
  if(u>=18.7&&u<62&&b>65&&b<105.45){
@@ -1302,9 +1378,22 @@ function free(a,b){
  if(a>196.1&&a<197.53&&abs(b-124.18)<.33)return false
  if(a>196.87&&a<298&&abs(b-83.12)<.34&&![204,229,254,279,296].some(v=>abs(a-v)<1.8))return false
  // North fence and returns. Keep the path beyond the green apron open.
- if(b>270.26&&b<270.94&&a>196.92&&a<301.54)return false
- if(b<270.94&&((b>236.62&&abs(a-197.26)<.34)||(b>244.72&&abs(a-301.2)<.34)))return false
- if(a>296.21&&a<302&&b>100.6&&b<245.4)return false
+ if(b>270.26&&b<270.94&&a>196.92&&a<304.14)return false
+ if(b<270.94&&((b>236.62&&abs(a-197.26)<.34)||(b>244.72&&abs(a-303.8)<.34)))return false
+ if(a>303.46&&a<308.9&&b>100.66&&b<245.34)return false
+ if(a>294&&a<304&&b>84&&b<95){
+  const u=(a-299.1+b-89.8)*Math.SQRT1_2,v=(b-89.8-a+299.1)*Math.SQRT1_2
+  if(abs(v)<.39&&min(abs(u),abs(abs(u)-2.42))<.41)return false
+ }
+ if(a>320&&min(abs(a-321.45),abs(a-334.55))<.41&&[16,38,60,82,108,130,152,174,196,218,250,268].some(y=>abs(y-b)<.43))return false
+ if(a>343.9&&a<345.22&&min(abs(b-96)-2.5,abs(b-240)-3.5)>0)return false
+ if(a>338.55&&a<345.22&&abs(abs(b-96)-2.42)<.24)return false
+ if(a>119&&a<153&&b>9.5&&b<21.3){
+  if(b<10.92||b>18.82&&a<149)return false
+  for(const [i,j,d] of [[131.6,17.14,1],[144.1,13.45,-1]]){
+   if(hypot(a-i,b-j)<.84||hypot(a-i,b-j-d*1.28)<.48||hypot(abs(a-i)-1.28,b-j)<.48)return false
+  }
+ }
  if(a>168.7&&a<302.35&&b>8.7&&b<76.3){
   if(b<9.4||a>301.6||a<169.4)return false
   if(a>179.28&&a<188.72&&b>70.91&&b<75.39)return false
@@ -1373,15 +1462,51 @@ function stairGarden(u,y){
 }
 function officePathY(t){
  const k=clamp((t-.82)/.18,0,1),blend=k*k*(3-2*k)
- return (12.05+.87*sin(3*pi*t)*sin(pi*t))*(1-blend)+10.34*blend
+ return (14.89+1.46*sin(3*pi*t)*sin(pi*t))*(1-blend)+15.3*blend
 }
 function floorAt(x,y){
- if(x>=119.16&&x<=153.585&&y>=9.54&&y<=16.325){
+ if(x>16&&x<19&&y>=-14&&y< -3.7)return .075+(.003+1.026*min(1,(y+14)/9))*(19-x)/3
+ if(y<=-18)return .075
+ if(y< -14)return .062
+ if(y< -3.7&&abs(x)>16)return abs(x)>=19&&abs(x)<66&&y>=-14.99&&y<=-4.71?.075:.062
+ if(x>=322){
+  if(x<=334&&y>=-2.15&&y<=281.5)return .084
+  if(x>334&&y>=0){
+   if(x>=344.99)return 1.95
+   if(abs(y-240)<=3.5)return .084+max(0,x-338.65)*1.85/6.34
+   if(x<336.65)return abs(y-96)<=2.5?.133:.154
+   if(x<=338.65)return .163
+   if(abs(y-96)<=2.5)return .163+.148*Math.ceil((x-338.65)*12/6.34)
+   return .17+.28*(x-338.65)
+  }
+ }
+ if(x>302&&x<322&&y>=7.25&&y<274.5&&(x>303.86||y<81.52||y>=270.66))return .154
+ if(x>=197.2&&x<=303.86&&y>=81.52&&y<=270.66){
+  if(x>294&&y<96){
+   const u=abs(x-299.1+y-89.8)*Math.SQRT1_2,v=abs(y-89.8-x+299.1)*Math.SQRT1_2
+   for(let k=2;k>=0;k--)if(u<=4.06-.27*k&&v<=1.62-.27*k)return .18+.138*(k+1)
+  }
+  if(y<89.04)return .175
+  if(x>295.26){
+   for(const [cx,lo,hi] of [[297.39,144,215],[301.17,137,222]]){
+    if(abs(x-cx)<1.58&&((y<=lo&&y>=lo-7.7)||(y>=hi&&y<=hi+7.7)))return .228
+    if(abs(x-cx)<=.66&&y>lo&&y<hi)return .193
+   }
+   return .18
+  }
+  if(x<202.7&&y>139&&y<149&&x>197.45&&x<201.83)return .291
+  if(abs(x-249)<=34&&abs(y-180)<=52.5)return .245
+  const r=hypot(x-249,max(0,abs(y-180)-42.2))
+  return r>46.26?.18:r>36.5?.206:.225
+ }
+ if(x>=119.16&&x<=153.585&&min(hypot(x-131.6,y-17.14),hypot(x-144.1,y-13.45))<2.12)return .187
+ if(x>=119.16&&x<=153.585&&y>=9.54&&y<=21.325){
   const t=(x-119.16)/34.425
   return abs(y-officePathY(t))<=.78?.192-.022*max(0,1-t*18,(t-1)*18+1):.163
  }
- if(x>=149&&x<=153.585&&y>=16.325&&y<29.37||x>=147&&x<=153.585&&y>68.5&&y<=72)return .163
- if(x>=153.585&&x<156&&y>=9.54&&y<29.37)return x<=154.685&&min(abs(y-12),abs(y-19))<=.84?.178:.151
+ if(x>=149&&x<=153.585&&y>=21.325&&y<34.37||x>=147&&x<=153.585&&y>68.5&&y<=72)return .163
+ if(x>154.32&&x<156&&y>9.54&&y<11.22&&hypot(x-154.32,y-11.22)>1.68)return .091
+ if(x>=153.585&&x<156&&y>=9.54&&y<34.37)return x<=154.685&&min(abs(y-12),abs(y-19))<=.84?.178:.151
  if(x>=-62&&x<=-56&&y>=217&&y<=255.5)return .095
  if(y>185&&y<217&&x<11&&x>=-62){
   const stair=(run,n)=>.16*clamp(Math.ceil(run-1e-6),0,n)
@@ -1398,7 +1523,7 @@ function floorAt(x,y){
  if(x>=156&&x<=164&&y>=-2.15&&y<=281.5)return .127
  if(x>164&&x<169&&y>=107.39&&y<=116.55)return .123
  if(x>=72&&x<156&&y>=-3.32&&y<=9.54)return .084
- if(x>164&&x<=310&&y>=-2.15&&y<7.25)return .084
+ if(x>164&&x<322&&y>=-2.15&&y<7.25)return .084
  if(x>=72&&x<80&&y>9.54&&y<106)return abs(y-53)<3.5?.078:.073
  if(x>=60.5&&x<72&&y>=-3.32&&y<=7.42)return .078+.006*(x-60.5)/11.5
  if(x>=-68.24&&x<72&&y>=-14&&y<49.5){
@@ -1425,7 +1550,7 @@ function floorAt(x,y){
    return (x/35.8)**2+((y-49.5)/29.5)**2<1?.122:.084
   }
  }
- if(x>=80&&x<84.04&&y>=22.82&&y<=76.15){
+ if(x>=80&&x<84.04&&y>=27.82&&y<=76.15){
    const t=clamp((x-80.16)/3.74,0,1)
    return .228+.797*t+.078*sin(pi*t)
  }
@@ -1454,43 +1579,37 @@ function floorAt(x,y){
  if(x>80&&x<168&&abs(y-180)<6.05)return .107
  if(x>=151&&x<167&&y>=7.25&&y<281&&!(x<156&&y<76.15))return .142
  if(y<2.5)return .08;
- if(x>=80&&x<91.45&&y>19.01&&y<22.8){
+ if(x>=80&&x<91.45&&y>24.01&&y<27.8){
   if(x<84)return .156+.084*Math.floor((x-80)/.5)
   if(x<=87)return .754
   return max(.145,.75-.078*Math.floor((x-87)/.53))
  }
  if(x>=80&&x<=86&&y>76.15&&y<91.18)return clamp(.16+.1*Math.floor((x-80.025)/.51),.16,.86);
- if(x>=84&&x<=156.5&&y>=22.8&&y<=76.15){
+ if(x>=84&&x<=156.5&&y>=27.8&&y<=76.15){
   if(x>=153.3&&abs(y-55.055)<=1.765)return .7-.15*min(4,Math.floor((x-153.3)/.64))
   if(x<=86.88||x<=94.55&&y>63.86||abs(y-55.05)<1.64)return .85
-  if(y>=35.8&&y<=68.5||x>=100&&x<=156&&y>=29.37&&y<=35.9)return .81
+  if(y>=35.8&&y<=68.5||x>=100&&x<=156&&y>=34.37&&y<=35.9)return .81
  }
  if(x>80&&x<156.5&&y>=9.5&&y<76.15){
   const length=hypot(9.4,6.4)
-  const d=((22.8-y)*9.4-(x-101.5)*6.4)/length,u=((x-101.5)*9.4+(22.8-y)*6.4)/length
+  const d=((27.8-y)*9.4-(x-101.5)*6.4)/length,u=((x-101.5)*9.4+(27.8-y)*6.4)/length
   const step=Math.ceil(max((d-3.285)/.7,(abs(u-4.51)-4.38)/.35)-1e-7)
-  if(y>=20.885&&y<=22.375&&x>=95.6&&u<=.13)return .135+.655*min(16,1+Math.floor((x-95.6)/.24))/16
+  if(y>=25.885&&y<=27.375&&x>=95.6&&u<=.13)return .135+.655*min(16,1+Math.floor((x-95.6)/.24))/16
   if(d>=-.045&&step<=5)return .79-.117*max(0,step)
   return y>36?.2:.145
  }
  if(y>49.5&&y<56.6)return .078;
 
- if(x>=197.2&&x<=301.26&&y>89&&y<=270.66){
-  if(y>222.2&&hypot(x-249,y-222.2)>46.26)return .18
-  return y>127&&y<233?.252:.228
- }
-
-
  if(abs(x)<62&&y<50&&y>2.5)return .067;
  if(y>115&&y<177&&abs(x)<68)return .103;
- if(abs(x-76)<4||abs(x+65.25)<3||abs(x-307)<3||abs(x-15)<3&&y>=180||abs(y-53)<4||abs(y-111)<4||abs(y-180)<4||abs(y-239)<2.3||abs(y-267)<3||abs(y-278)<3.5)return .076
+ if(abs(x-76)<4||abs(x+65.25)<3||abs(x-15)<3&&y>=180||abs(y-53)<4||abs(y-111)<4||abs(y-180)<4||abs(y-239)<2.3||abs(y-267)<3||abs(y-278)<3.5)return .076
  return .022
 }
 function canStep(a,b){
  if(!free(a,b))return false
  // The asphalt beside the west rail sits 15 mm below the rubber apron.
  if(a>=194&&a<=197.45&&b>81.24&&b<81.81)return abs(floorAt(a,b)-floorAt(x,y))<.35+h
- if((a<22&&b>185)||(abs(a)<62&&b<32)||(a>79&&b<92)||(a>82&&a<152&&b>116&&b<175)||(a> -21&&a<15&&b>54&&b<66))return abs(floorAt(a,b)-floorAt(x,y))<.34+h
+ if(a>338||(a<22&&b>185)||(abs(a)<62&&b<32)||(a>79&&b<92)||(a>82&&a<152&&b>116&&b<175)||(a> -21&&a<15&&b>54&&b<66))return abs(floorAt(a,b)-floorAt(x,y))<.34+h
  return true
 }
 const key=c=>keys[c]||0;
@@ -1553,8 +1672,12 @@ function tick(dt){
  if(near!==cam.near){cam.near=near;cam.updateProjectionMatrix()}
  cam.rotation.set(pitch-followPitch,-yaw,0,'YXZ');sky.position.copy(cam.position);
  const arcAngle=Math.atan2(y-145.5,x-118)
- const eastName=x>=156&&x<=164&&y>7.25&&y<278&&abs(y-180)>6?'体育中心南北路':
-  x>168&&x<=310&&y>=-2.15&&y<7.25?'球场南路':
+ const eastName=x>=336.65?'东路花坡':x>308.6?'操场东路':
+  x>294&&x<304&&y>84&&y<96?'东南升旗台':
+  x>295.26&&x<303.8&&y>126&&y<232?'跳远区':
+  x>220&&x<278&&y>107&&y<125?'铅球区':
+  x>=156&&x<=164&&y>7.25&&y<278&&abs(y-180)>6?'体育中心南北路':
+  x>168&&x<=322&&y>=-2.15&&y<7.25?'球场南路':
   x>=-67.8&&x<72&&y>1.2&&y<7.42&&abs(x)>6?'门卫北路':
   y>=20&&y<31.5&&(x/35.8)**2+((y-49.5)/29.5)**2<1?'红旗广场':
   x>232&&x<267&&y>91&&y<102&&cos(yaw)<-.7?'南侧看台':

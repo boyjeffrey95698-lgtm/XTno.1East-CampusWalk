@@ -9,7 +9,8 @@ def southSquare():
  def deck(a,b_,y0,y1,z,w):
   pts=[(a,y0,z),(b_,y0,w),(b_,y1,w),(a,y1,z)]
   o.add([(x,y,.012) for x,y,h in pts]+pts,[(4,5,6,7),(3,2,1,0)]+[(j,(j+1)%4,(j+1)%4+4,j+4) for j in range(4)],'road')
- deck(-34.5,34.5,-5,7.42,1.104,1.104)
+ deck(-34.5,34.5,-3.7,7.42,1.104,1.104)
+ deck(-16,16,-5,-3.7,1.104,1.104)
  deck(-60.5,-34.5,-3.32,7.42,.078,1.104)
  deck(34.5,60.5,-3.32,7.42,1.104,.078)
  deck(-68.24,-60.5,-3.32,7.42,.078,.078)
@@ -26,7 +27,11 @@ def southSquare():
   o.v[n:]=[(x,y,z+1.045) for x,y,z in o.v[n:]]
  # Solid entrance apron rising to the guardhouse.
  p=[(-16,-14,.078),(16,-14,.078),(16,-5,1.104),(-16,-5,1.104)]
- o.add([(x,y,.01) for x,y,z in p]+p,[(4,5,6,7),(3,2,1,0)]+[(k,(k+1)%4,(k+1)%4+4,k+4) for k in range(4)],'road')
+ o.add([(x,y,.01) for x,y,z in p]+p,[(4,5,6,7),(3,2,1,0)]+[(k,(k+1)%4,(k+1)%4+4,k+4) for k in range(4)],'gatePaving')
+ B(0,-4.656,1.104,32,.69,.008,'gatePaving')
+ # Blend the raised apron into the eastern parking strip. Keep floorAt in sync.
+ skin(o,lambda u,v:(16+3*u,-14+9*v,.075+(.003+1.026*v)*(1-u)),12,24,'gatePaving')
+ skin(o,lambda u,v:(16+3*u,-5+1.3*v,.075+1.029*(1-u)),1,1,'gatePaving')
  for d in (-1,1):
   for i in range(7):
    B(d*5.85,10.65+i*.42,.968-.146*i,.09,.42,.024,'sill')

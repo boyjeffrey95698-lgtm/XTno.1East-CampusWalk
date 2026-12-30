@@ -8,7 +8,7 @@ def upperGround():
  o=Model('S04 球场高台与看台式踏步',sport);B=o.box
  B(235.5,42.5,.009,133,67,2.147,'courtClaret')
  # Field apron. The rail openings remain, but each colour runs to the next.
- B((197.2+302)/2,86,.025,302-197.2,9,.15,'trackEdge')
+ B((197.2+303.86)/2,86,.025,303.86-197.2,9,.15,'trackEdge')
  gaps=[204,229,254,279,296]
  # West to east, split only the western quarter of the blue bay by the WC.
  for left,right,count,paint in [(194,196.5,12,'seatBlue'),(196.5,204,6,'seatBlue'),
@@ -116,24 +116,6 @@ def upperGround():
  o.finish()
 upperGround()
 
-def far_stands():
- o=Model('S07 东侧直道看台和跳远区',sport);B=o.box
- for j in range(9):
-  y=109+j*16
-  for k in range(5):
-   B(297.31+k*.91,y,.11,.916,15.99,.32*(k+1),'seatSand' if j%3==1 else 'seatBlue' if j%3==0 else 'chalk')
-  for z in (.45,1.15):B(296.56,y,z,.065,16,.065,'chalk')
-  for i in range(50):B(296.56,y-8+i*.32,.13,.04,.041,1.04,'chalk')
- for i in range(3):
-  x=198.92+i*1.26
-  B(x,181,.192,1.19,64,.05,'tartan')
-  B(294.33-i*1.29,180,.19,1.18,84,.045,'tartan')
- for y in (134,226):
-  B(293.02,y,.194,4.04,7.44,.07,'sand')
- o.finish()
-far_stands()
-
-
 def west_corner():
  # The south stand terminates against the east gable. North is +Y.
  o=Model('S08 卫生间与北侧柏油地',sport);B=o.box
@@ -195,8 +177,8 @@ def west_corner():
  o.finish()
  o=Model('S11 操场北缘高栅栏',sport);B=o.box
  # Inside the outer edge of the green apron by half a post. Share corner posts.
- fence(270.60,197.26,301.20,.18,3.53,across=True)
- for x,start in ((197.26,236.96),(301.20,245.06)):
+ fence(270.60,197.26,303.8,.18,3.53,across=True)
+ for x,start in ((197.26,236.96),(303.8,245.06)):
   fence(x,start,270.60,.18,3.53,shared_end=True)
  o.finish()
 west_corner()

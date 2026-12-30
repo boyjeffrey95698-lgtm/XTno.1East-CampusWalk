@@ -177,6 +177,19 @@ html,body{position:fixed;inset:0;width:100%;height:100%;overflow:clip}
 }
 @media(max-width:720px),(max-height:400px){.credits span:last-child{width:100%;border:none}#welcome{margin-bottom:8vmin}}
 @media(pointer:coarse) and (max-width:500px) and (max-height:500px){#controls{gap:2px;right:0}#act button,#nav{width:39px;height:42px}}
+#author{font:inherit;font-weight:700;display:inline-flex;padding:0 5px;gap:3px;vertical-align:middle;min-height:38px;margin:-8px 0;color:#ffe3a0;box-shadow:none;border:none;background:none;backdrop-filter:none}
+#author svg{width:13px;height:13px}
+#author:hover{text-decoration:underline;text-underline-offset:3px}
+#profileShade:not([hidden]){position:absolute;inset:0;z-index:30;display:grid;place-items:center;background:rgba(3,12,26,.63);touch-action:manipulation}
+#profileDialog{padding:24px;width:min(346px,87%);text-align:center;background:#12243c;color:#f7f9fc;border-radius:21px;box-shadow:0 20px 64px #01081873;border:1px solid #ffffff2b;letter-spacing:0}
+#profileDialog .handle{font:650 15px/1.35 system-ui;color:#ffe1a0}
+#profileDialog h2{font-size:21px;margin:10px 0 6px}
+#profileText{font-size:14px;line-height:1.6;color:#c5d1e2;margin:0 0 21px}
+.profileActions{display:flex;gap:12px}
+.profileActions>*{flex:1;height:46px;display:grid;place-items:center;border-radius:12px;font:600 15px system-ui;cursor:pointer;text-decoration:none}
+#stayHere{color:#f0f4fc;background:#233953;border:1px solid #ffffff1c}
+#toDouyin{background:#ffe1a0;color:#10213b}
+#profileDialog :focus-visible,#author:focus-visible{outline:2px solid #fff;outline-offset:3px}
 </style></head><body class="starting"><main id="stage">
 <canvas id="screen" tabindex="0" aria-label="校园三维漫游"></canvas><div id="shade"></div><div id="scope" hidden></div>
 <header>
@@ -215,12 +228,23 @@ html,body{position:fixed;inset:0;width:100%;height:100%;overflow:clip}
  <div class="atlasFoot"><span id="pinTitle" role="status">点击地图选点，或选择地点</span><button id="go" disabled>传送到这里</button></div>
  </article>
 </section>
-<section id="wait" aria-label="新泰一中西区（东校）漫游启动页">
+<section id="wait" tabindex="-1" aria-label="新泰一中西区（东校）漫游启动页">
  <div id="welcome"><div class="edition" lang="en">Xintai No.1 Middle School <span class="release">V__MAJOR__</span></div>
  <h1>新泰一中<span>西区（东校）漫游</span></h1>
  <div id="prompt"><i></i><span id="info" role="status">正在载入校园…</span></div></div>
- <div class="credits"><span>作者 <strong>@Quill</strong></span><span>项目已开源至 GitHub 项目 <strong>XTno.1East-CampusWalk</strong></span><span>仅供学习交流使用，与学校无关</span></div>
-</section></main>
+ <div class="credits"><span>作者 <button type="button" id="author" aria-haspopup="dialog" aria-label="查看 @Quill 的抖音主页">@Quill<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 12 12 4M4 4h8v8"/></svg></button></span><span>项目已开源至 GitHub 项目 <strong>XTno.1East-CampusWalk</strong></span><span>仅供学习交流使用，与学校无关</span></div>
+</section>
+<div id="profileShade" hidden>
+ <section role="dialog" aria-modal="true" aria-labelledby="profileTitle" aria-describedby="profileText" id="profileDialog">
+  <div class="handle">@Quill</div>
+  <h2 id="profileTitle">是否跳转到抖音？</h2>
+  <p id="profileText" role="status">优先打开抖音 App，若未成功，将在浏览器中打开作者主页。</p>
+  <div class="profileActions">
+   <button type="button" id="stayHere">取消</button>
+   <a id="toDouyin" href="snssdk1128://user/profile/92669144850?sec_user_id=MS4wLjABAAAAZ_i8OGEQQyTU97Y3pBrvV6o8hP66gkU_jLcc1Vn5aS8" referrerpolicy="no-referrer">打开抖音</a>
+  </div>
+ </section>
+</div></main>
 <script>/*LICENSE*/
 JS_CODE
 </script></body></html>

@@ -1,15 +1,14 @@
 name: sync V28 assets
 
 on:
-  release:
-    types: [published]
+  workflow_dispatch:
 
 permissions:
   contents: write
 
 jobs:
   sync:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-22.04
     steps:
       - uses: actions/checkout@v4
         with:
@@ -17,7 +16,7 @@ jobs:
           fetch-depth: 0
       - name: Download release assets
         env:
-          TAG: ${{ github.event.release.tag_name }}
+          TAG: v28-sync-20261231-0026
         run: |
           set -euo pipefail
           curl -L --fail --retry 5 -o /tmp/v28-web.zip "https://github.com/${{ github.repository }}/releases/download/${TAG}/v28-web.zip"

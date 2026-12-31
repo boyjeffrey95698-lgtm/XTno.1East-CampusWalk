@@ -71,14 +71,6 @@ for x in (-10.26,9.98):
  B(x,-3.71,1.11,.74,.76,1.77,'gateIron')
  B(x,-4.1,1.51,.54,.034,.93,'silver')
  B(x,-4.14,2.05,.37,.046,.15,'red')
-# Notice boards sit just behind the gate. Keep both side lanes free.
-for d in [-1,1]:
- for j in range(4):
-  x=d*(6.09+1.1*j)
-  for side in (-1,1):B(x+side*.394,-2.86,1.1,.052,.12,1.43,'frame')
-  B(x,-2.87,1.47,1.044,.09,1.27,'chalk')
-  B(x,-2.93,1.54,.95,.04,1.13,['blue','tileRed','gateGold','aqua'][j])
-  for n in range(6):B(x,-2.961,2.49-.142*n,.72 if n else .52,.018,.043,'chalk')
 # West shade canopy, open below.
 for x in (-10.1,-8.16):
  for y in (-5.75,-7.22):o.cyl(x,y,.53,.034,2.56,'steel',8)

@@ -208,6 +208,7 @@ for(const d of [-1,1]){
  for(const [x,y] of [[10.96,-3.64],[15.05,-3.64],[19.12,-1.61],[7.45,-14.73],[1.2,-17.52]])assert(!free(d*x,y),'gate collision '+[d*x,y])
 }
 assert(!free(0,-3.7),'folding gate')
+route('clear inside face of main gate',[[-10,-2.89],[10,-2.89]])
 for(const y of [-5.4,-6.5,-8.3,-10.9,-12.6])route('east apron',[[13,y],[20,y]])
 route('east apron northbound',[[16.6,-15],[16.6,-4.6]])
 route('new grass strip',[[315.4,8],[315.4,273]])

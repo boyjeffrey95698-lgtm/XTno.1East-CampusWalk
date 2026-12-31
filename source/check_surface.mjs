@@ -103,3 +103,11 @@ for(const x of [14.5,15.6,16.02,16.6,17.9,18.85,19.05]){
  }
 }
 console.log('Parking and east apron clear to ground level')
+for(const d of [-1,1])for(let j=0;j<4;j++){
+ const x=d*(6.09+1.1*j)
+ for(const dx of [-.394,0,.394]){
+  const hit=surface(x+dx,-2.86,4)
+  if(hit?.object.material.name!=='road'||Math.abs(hit.point.y-1.104)>.005)throw Error('obstruction behind gate '+[x,dx])
+ }
+}
+console.log('Gate panels and posts clear on both sides')

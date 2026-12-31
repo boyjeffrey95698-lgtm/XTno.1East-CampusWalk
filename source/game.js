@@ -1357,7 +1357,6 @@ function free(a,b){
  if(b<0){
   if(abs(b+3.7)<.56&&u>=14.4)return false
   if(abs(b+3.64)<.94&&min(abs(u-10.96),abs(u-15.05))<.86)return false
-  if(abs(b+2.89)<.38&&u>5.26&&u<10.2)return false
   if(abs(b+14.78)<.46&&[3.04,7.45,11.86].some(k=>abs(u-k)<2.11))return false
   if(u<15.3&&hypot(u-1.2-2.28*clamp(Math.round((u-1.2)/2.28),0,6),b+17.52)<.435)return false
   if(a< -15.73&&a> -16.32&&b> -10.9&&b< -4.62)return false
